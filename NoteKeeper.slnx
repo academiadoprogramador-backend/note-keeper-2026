@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NoteKeeper.Aplicacao/NoteKeeper.Aplicacao.csproj" />
+    <Project Path="src/NoteKeeper.Dominio/NoteKeeper.Dominio.csproj" />
+    <Project Path="src/NoteKeeper.Infraestrutura/NoteKeeper.Infraestrutura.csproj" />
+    <Project Path="src/NoteKeeper.Web/NoteKeeper.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NoteKeeper.TestesIntegracao/NoteKeeper.TestesIntegracao.csproj" />
+    <Project Path="tests/NoteKeeper.TestesUnitarios/NoteKeeper.TestesUnitarios.csproj" />
+  </Folder>
+</Solution>
