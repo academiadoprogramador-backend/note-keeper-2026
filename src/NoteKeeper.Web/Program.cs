@@ -1,8 +1,39 @@
+using Microsoft.EntityFrameworkCore;
+using NoteKeeper.Aplicacao.Categorias;
+using NoteKeeper.Aplicacao.Comum;
+using NoteKeeper.Aplicacao.Notas;
+using NoteKeeper.Infraestrutura.Persistencia;
+using NoteKeeper.Infraestrutura.Persistencia.Semeadura;
+using NoteKeeper.Infraestrutura.Repositorios;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    if (!builder.Environment.IsEnvironment("Testing"))
+    {
+        throw new InvalidOperationException(
+            "A connection string 'DefaultConnection' não foi configurada. " +
+            "Use User Secrets ou a variável de ambiente ConnectionStrings__DefaultConnection.");
+    }
+
+    // Valor fictício usado apenas pelos testes de fumaça, que não acessam o banco.
+    connectionString =
+        "Server=localhost,1433;Database=NoteKeeperTestes;Trusted_Connection=True;TrustServerCertificate=True";
+}
 
 // Serviços da aplicação web e verificação técnica de saúde.
 builder.Services.AddControllersWithViews();
 builder.Services.AddHealthChecks();
+
+builder.Services.AddDbContext<NoteKeeperDbContext>(opcoes =>
+    opcoes.UseSqlServer(connectionString));
+
+builder.Services.AddScoped<INotaRepositorio, NotaRepositorio>();
+builder.Services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
+builder.Services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
 
 var app = builder.Build();
 
@@ -14,6 +45,16 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Em desenvolvimento, o esquema e os dados de exemplo são aplicados na inicialização.
+if (app.Environment.IsDevelopment())
+{
+    await using var escopo = app.Services.CreateAsyncScope();
+    var contexto = escopo.ServiceProvider.GetRequiredService<NoteKeeperDbContext>();
+
+    await contexto.Database.MigrateAsync();
+    await SemeadorDesenvolvimento.SemearAsync(contexto, app.Logger);
+}
 
 app.MapStaticAssets();
 
