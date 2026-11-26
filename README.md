@@ -4,15 +4,16 @@ Aplicação web de anotações pessoais com título, descrição, prioridade e c
 O MVP é uma aplicação **ASP.NET Core MVC com Razor Views**, renderizada no servidor,
 sem API pública e com um único usuário implícito.
 
-> **Status:** Fase 0 (Fundação) concluída. Ainda não há funcionalidades de negócio;
-> a página inicial é provisória e as próximas fases adicionam domínio, categorias,
-> notas e lixeira.
+> **Status:** Fase 1 (Domínio e persistência) concluída. Entidades, invariantes,
+> mapeamento EF Core, migração inicial, seed de desenvolvimento e repositórios
+> estão implementados e cobertos por testes. A interface de negócio começa na
+> Fase 2 (Categorias); a página inicial continua provisória.
 
 ## Stack
 
 - .NET 10 / ASP.NET Core MVC com Razor Views
 - Bootstrap 5 local (sem dependência de CDN)
-- EF Core 10 + SQL Server (a partir da Fase 1)
+- EF Core 10 + SQL Server
 - SQL Server 2022 em container via Docker Compose
 - MSTest + `WebApplicationFactory`; Testcontainers para testes de integração
 - `dotnet-ef` fixado no manifesto local
@@ -23,9 +24,9 @@ sem API pública e com um único usuário implícito.
 note-keeper-2026/
 ├── docs/                                  # PRD e decisões técnicas
 ├── src/
-│   ├── NoteKeeper.Dominio/                # Entidades e invariantes (Fase 1)
-│   ├── NoteKeeper.Aplicacao/              # Casos de uso e interfaces (Fase 1)
-│   ├── NoteKeeper.Infraestrutura/         # EF Core, repositórios e migrações (Fase 1)
+│   ├── NoteKeeper.Dominio/                # Entidades, invariantes e exceções
+│   ├── NoteKeeper.Aplicacao/              # Interfaces de repositório e unidade de trabalho
+│   ├── NoteKeeper.Infraestrutura/         # EF Core, repositórios, migrações e seed
 │   └── NoteKeeper.Web/                    # Controllers, views e composition root
 ├── tests/
 │   ├── NoteKeeper.TestesUnitarios/
@@ -103,6 +104,11 @@ HTTPS continua disponível mesmo sem confiança global no certificado.
 dotnet run --project src/NoteKeeper.Web
 ```
 
+Em `Development`, a aplicação aplica as migrações pendentes e executa o seed de
+exemplo na inicialização. O seed só cria dados quando o banco ainda não possui
+notas nem categorias. Em outros ambientes, as migrações devem ser aplicadas pelo
+pipeline de deploy e o seed não é executado.
+
 Perfis do `launchSettings.json`:
 
 - HTTP: `http://localhost:5231`
@@ -120,9 +126,13 @@ Rotas técnicas da fundação:
 dotnet test NoteKeeper.slnx
 ```
 
-Os testes de integração usam `WebApplicationFactory`. A partir da Fase 1, a
-persistência será testada com uma instância isolada de SQL Server via
-Testcontainers; o GitHub Actions disponibiliza Docker para a suíte.
+Os testes unitários cobrem as invariantes de `Nota` e `Categoria`, a normalização
+de título e as transições de lixeira. Os testes de integração usam uma instância
+isolada de SQL Server via Testcontainers, aplicam a migração em um banco novo e
+exercitam repositórios, unidade de trabalho, mapeamento, índices, chaves
+estrangeiras e seed. O GitHub Actions disponibiliza Docker para a suíte.
+
+É necessário ter Docker em execução para rodar os testes de integração.
 
 ## EF Core
 
@@ -133,7 +143,30 @@ dotnet tool restore
 dotnet ef --version
 ```
 
-Migrações e seed serão adicionados na Fase 1.
+A migração inicial `CriacaoInicial` cria as tabelas `Notas`, `Categorias` e
+`NotaCategoria`, com os índices e as chaves estrangeiras definidos nas decisões
+técnicas. Em `Development`, ela é aplicada automaticamente na inicialização.
+
+Para gerar uma nova migração após alterar o modelo:
+
+```bash
+dotnet ef migrations add NomeDaMigracao \
+  --project src/NoteKeeper.Infraestrutura \
+  --startup-project src/NoteKeeper.Web \
+  --output-dir Persistencia/Migracoes
+```
+
+Para aplicar migrações manualmente, defina a connection string no ambiente e
+execute:
+
+```bash
+dotnet ef database update \
+  --project src/NoteKeeper.Infraestrutura \
+  --startup-project src/NoteKeeper.Web
+```
+
+O projeto de Infraestrutura possui uma `IDesignTimeDbContextFactory`, portanto as
+ferramentas do EF Core não executam a inicialização da aplicação Web.
 
 ## Integração contínua
 
