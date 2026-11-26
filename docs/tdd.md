@@ -3,7 +3,7 @@
 - **Status:** vigente para o MVP
 - **Versão:** 1.1
 - **Data:** 24/11/2026
-- **Documento relacionado:** [Planejamento de produto](planejamento-de-produto.md)
+- **Documento relacionado:** [Planejamento de produto](prd.md)
 - **Escopo:** arquitetura, stack, persistência, segurança, convenções de código,
   testes, roadmap de implementação e infraestrutura do MVP
 
@@ -12,7 +12,7 @@
 ## 1. Objetivo
 
 Este documento centraliza as decisões técnicas do NoteKeeper. O
-[planejamento de produto](planejamento-de-produto.md) descreve visão, escopo,
+[planejamento de produto](prd.md) descreve visão, escopo,
 modelo de domínio, regras de negócio, histórias de usuário e experiência.
 
 Em caso de conflito:
@@ -112,8 +112,8 @@ técnicos consagrados (`Enums`, `DTO`, `ViewModel`).
 ```text
 note-keeper-2026/
 ├── docs/
-│   ├── planejamento-de-produto.md
-│   └── decisoes-tecnicas.md
+│   ├── prd.md
+│   └── tdd.md
 ├── src/
 │   ├── NoteKeeper.Dominio/
 │   │   ├── Entidades/
@@ -202,7 +202,7 @@ Responsabilidades no fluxo:
 | Interface             | Razor Views + Bootstrap 5 local                               | Sem dependência de CDN para o funcionamento básico.     |
 | Persistência          | EF Core 10 + provider SQL Server                              | Migrações code-first.                                   |
 | Banco local           | SQL Server em container via Docker Compose                    | Volume persistente e senha via variável de ambiente.    |
-| Testes                | MSTest + `WebApplicationFactory`                               | Testes unitários e de integração.                       |
+| Testes                | MSTest + `WebApplicationFactory` + Testcontainers             | Testes unitários e de integração.                       |
 | Ferramenta de migração| `dotnet-ef` como ferramenta local                             | Versão fixada no manifesto do repositório.              |
 | Configuração          | `appsettings`, variáveis de ambiente e User Secrets           | Segredos nunca versionados.                             |
 | Logs                  | `ILogger` com logging estruturado                             | Sem APM externo no MVP.                                 |
@@ -215,7 +215,7 @@ Responsabilidades no fluxo:
 ### 6.1 Modelo físico
 
 O modelo conceitual (entidades e relacionamentos) está na seção 4 do
-[planejamento de produto](planejamento-de-produto.md). Esta seção define o
+[planejamento de produto](prd.md). Esta seção define o
 mapeamento físico e as decisões de banco.
 
 - Tabelas: `Notas`, `Categorias` e `NotaCategoria`.
@@ -408,11 +408,11 @@ Ativa   --ExcluirDefinitivamente--> Recusado
 | ------------------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
 | Unitário de domínio | Invariantes de `Nota` e `Categoria`, normalização e transições          | MSTest                                            |
 | Unitário de aplicação | Casos de uso com repositórios fake e relógio controlado               | MSTest                                            |
-| Integração          | Rotas, formulários, validação, redirects, antiforgery e views          | MSTest + `WebApplicationFactory` + SQL Server     |
+| Integração          | Rotas, formulários, validação, redirects, antiforgery e views          | MSTest + `WebApplicationFactory` + Testcontainers |
 | Navegador/E2E       | Fora do MVP                                                            | —                                                |
 
-- Testes de integração usam uma instância de SQL Server isolada, preferencialmente
-  via Testcontainers. O suporte do ambiente de CI deve ser validado.
+- Testes de integração usam uma instância de SQL Server isolada via Testcontainers.
+  O GitHub Actions em `ubuntu-latest` disponibiliza Docker para executar a suíte.
 - Cada teste de integração prepara e limpa seu próprio estado.
 - Não há meta numérica de cobertura no MVP; os fluxos críticos devem estar cobertos.
 
@@ -593,8 +593,8 @@ public sealed class Nota
 
 | #  | Questão                                      | Impacto                                                                 | Opções / próximos passos                                      |
 | -- | -------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1  | Banco dos testes de integração               | Isolamento e velocidade da suíte                                        | Testcontainers vs. SQL Server dedicado vs. banco local        |
-| 2  | Suporte a Testcontainers no CI               | Execução dos testes de integração no pipeline                           | Validar Docker no runner ou usar banco de teste dedicado      |
+| 1  | Banco dos testes de integração               | Isolamento e velocidade da suíte                                        | **Decidido na Fase 0:** Testcontainers com SQL Server          |
+| 2  | Suporte a Testcontainers no CI               | Execução dos testes de integração no pipeline                           | **Decidido na Fase 0:** Docker disponível no `ubuntu-latest`   |
 | 3  | Concorrência otimista                        | Duas edições simultâneas podem sobrescrever dados                       | Adicionar `rowversion` e tratar conflito em versão futura     |
 | 4  | Unicidade de categoria e acentos             | "Musica" e "Música" podem coexistir hoje                                | Definir collation ou normalização sem acentos                 |
 | 5  | Observabilidade                               | Diagnóstico em produção                                                 | Health checks, métricas e APM além do `ILogger`               |
@@ -603,7 +603,7 @@ public sealed class Nota
 | 8  | Atualização do Bootstrap local               | Segurança e manutenção dos assets                                       | Definir processo de atualização e versionamento               |
 
 > Multiusuário, paginação e busca textual são questões de produto e estão na seção 9
-> do [planejamento de produto](planejamento-de-produto.md).
+> do [planejamento de produto](prd.md).
 
 ---
 
@@ -611,7 +611,7 @@ public sealed class Nota
 
 Este roadmap define a sequência única de implementação do MVP. Ele é a referência
 de fases para os dois documentos: o
-[roadmap de entrega](planejamento-de-produto.md#10-roadmap-de-entrega) usa os mesmos
+[roadmap de entrega](prd.md#10-roadmap-de-entrega) usa os mesmos
 números e nomes, com foco no resultado para o usuário. As fases não têm prazo; cada
 uma entrega uma fatia verificável e mantém build e testes verdes.
 
@@ -664,6 +664,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - Connection string de desenvolvimento e configuração de HTTPS local.
 - Pipeline mínimo de build e testes.
 - README inicial com pré-requisitos e comandos de execução.
+- Decisão registrada para o banco dos testes de integração (Testcontainers).
 
 **Critérios de saída:**
 
@@ -855,8 +856,8 @@ Além dos critérios específicos, toda fase deve atender:
 - A lixeira depende das notas ativas; não antecipar restauração antes da fase 4.
 - A decisão sobre contagem de notas por categoria ainda está em aberto; usar a
   proposta de contar apenas ativas e registrar a pendência.
-- A estratégia de banco dos testes de integração deve ser resolvida antes da fase 6,
-  preferencialmente na fase 0, para evitar retrabalho no CI.
+- A estratégia de banco dos testes de integração foi resolvida na fase 0:
+  Testcontainers com SQL Server, executados no GitHub Actions.
 - Concorrência otimista, acentos na unicidade, observabilidade e deploy permanecem
   em aberto; não bloquear o MVP, mas registrar a aceitação do risco.
 - Não implementar autenticação, paginação, busca textual ou anexos durante as fases.
@@ -907,7 +908,7 @@ O MVP é considerado tecnicamente concluído quando:
 
 ## 15. Referências
 
-- [Planejamento de produto](planejamento-de-produto.md)
+- [Planejamento de produto](prd.md)
 - [ASP.NET Core MVC — visão geral](https://learn.microsoft.com/aspnet/core/mvc/overview)
 - [EF Core — documentação](https://learn.microsoft.com/ef/core/)
 - [Convenções de código C#](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions)

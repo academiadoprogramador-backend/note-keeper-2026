@@ -4,10 +4,10 @@
 - **Versão:** 0.5
 - **Data:** 24/11/2026
 - **Escopo deste documento:** produto, domínio e experiência do MVP
-- **Documento relacionado:** [Decisões técnicas](decisoes-tecnicas.md)
+- **Documento relacionado:** [Decisões técnicas](tdd.md)
 
 > Arquitetura, stack, persistência, segurança, convenções de código e testes estão
-> centralizados em [decisoes-tecnicas.md](decisoes-tecnicas.md). Este documento
+> centralizados em [tdd.md](tdd.md). Este documento
 > cobre o comportamento do produto e as decisões que afetam o usuário.
 
 ---
@@ -296,7 +296,7 @@ organizar minhas notas.
 ## 7. Rotas e telas da aplicação (MVC)
 
 Rotas amigáveis em português. A nomenclatura de controllers, actions, models e
-views segue as convenções definidas no [documento de decisões técnicas](decisoes-tecnicas.md).
+views segue as convenções definidas no [documento de decisões técnicas](tdd.md).
 Todas as rotas com `{id}` usam restrição `guid`.
 
 ### 7.1 Mapa de rotas
@@ -398,7 +398,7 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 | 8 | Interface e mensagens em português do Brasil                    | Alinha o produto ao público e ao time.                                     | TD-12         |
 
 > Os identificadores `TD-xx` referenciam as decisões correspondentes em
-> [decisoes-tecnicas.md](decisoes-tecnicas.md).
+> [tdd.md](tdd.md).
 
 ---
 
@@ -416,14 +416,14 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 | 8 | Acessibilidade e i18n            | Definir metas de acessibilidade e se haverá outros idiomas                    | Produto     |
 
 > Questões técnicas em aberto estão na seção 11 de
-> [decisoes-tecnicas.md](decisoes-tecnicas.md).
+> [tdd.md](tdd.md).
 
 ---
 
 ## 10. Roadmap de entrega
 
 Sequência única de entrega, com as mesmas fases do
-[roadmap de implementação](decisoes-tecnicas.md#12-roadmap-de-implementação) técnico.
+[roadmap de implementação](tdd.md#12-roadmap-de-implementação) técnico.
 Aqui o foco é o resultado percebido pelo usuário; entregáveis, dependências e
 critérios de saída detalhados estão no documento técnico.
 
@@ -455,7 +455,7 @@ O MVP é considerado concluído quando:
 - [ ] Formulários exibem validação e preservam os dados quando há erro.
 - [ ] O layout é utilizável em desktop e mobile.
 - [ ] Os critérios técnicos de conclusão da seção 13 de
-      [decisoes-tecnicas.md](decisoes-tecnicas.md) foram atendidos.
+      [tdd.md](tdd.md) foram atendidos.
 
 ---
 
@@ -473,7 +473,7 @@ O MVP é considerado concluído quando:
 
 ## 13. Documentos relacionados
 
-- [Decisões técnicas](decisoes-tecnicas.md): arquitetura, stack, persistência,
+- [Decisões técnicas](tdd.md): arquitetura, stack, persistência,
   segurança, convenções de código, testes e infraestrutura.
 - Este documento e o técnico devem ser atualizados em conjunto quando uma decisão
   afetar produto e implementação.
