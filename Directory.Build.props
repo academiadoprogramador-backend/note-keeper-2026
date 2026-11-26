@@ -1,0 +1,15 @@
+<Project>
+
+  <!--
+    Propriedades compartilhadas por todos os projetos da solução.
+    Mantém o alvo e as opções de compilação alinhados com as decisões técnicas.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+</Project>

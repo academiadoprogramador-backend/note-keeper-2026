@@ -1,0 +1,16 @@
+<Project>
+
+  <!--
+    Gerenciamento central de versões de pacotes (Central Package Management).
+    As versões dos pacotes Microsoft acompanham o runtime instalado (10.0.14).
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.14" />
+    <PackageVersion Include="MSTest" Version="4.5.3" />
+  </ItemGroup>
+
+</Project>
