@@ -1,5 +1,5 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
+using NoteKeeper.TestesIntegracao.Infraestrutura;
 
 namespace NoteKeeper.TestesIntegracao;
 
@@ -13,7 +13,7 @@ public sealed class SaudeTestes
     public async Task ObterSaude_ComAplicacaoIniciada_DeveRetornarStatus200()
     {
         // Organizar
-        using var fabrica = new WebApplicationFactory<Program>();
+        using var fabrica = new FabricaWebTestes();
         using var cliente = fabrica.CreateClient();
 
         // Agir
@@ -27,7 +27,7 @@ public sealed class SaudeTestes
     public async Task ObterRaiz_ComAplicacaoIniciada_DeveRetornarStatus200()
     {
         // Organizar
-        using var fabrica = new WebApplicationFactory<Program>();
+        using var fabrica = new FabricaWebTestes();
         using var cliente = fabrica.CreateClient();
 
         // Agir
