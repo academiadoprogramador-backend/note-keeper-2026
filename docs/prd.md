@@ -287,6 +287,8 @@ organizar minhas notas.
 - [ ] Título duplicado (case-insensitive) exibe erro e não cria a categoria.
 - [ ] `GET /categorias/{id}/editar` exibe o formulário preenchido.
 - [ ] `POST /categorias/{id}/editar` renomeia e atualiza `AtualizadaEm`.
+- [ ] `GET /categorias/{id}/excluir` exibe a confirmação com o título e bloqueia
+      quando houver notas vinculadas.
 - [ ] `POST /categorias/{id}/excluir` sem notas vinculadas remove a categoria.
 - [ ] `POST /categorias/{id}/excluir` com notas vinculadas é recusado e exibe
       mensagem informando quantas notas impedem a exclusão.
@@ -319,7 +321,8 @@ Todas as rotas com `{id}` usam restrição `guid`.
 | `POST` | `/categorias/nova`                      | `Categorias / Criar` (POST)        | Cria categoria e redireciona                   |
 | `GET`  | `/categorias/{id}/editar`               | `Categorias / Editar` (GET)        | Formulário de edição                           |
 | `POST` | `/categorias/{id}/editar`               | `Categorias / Editar` (POST)       | Renomeia categoria e redireciona               |
-| `POST` | `/categorias/{id}/excluir`              | `Categorias / Excluir`             | Exclui categoria vazia                         |
+| `GET`  | `/categorias/{id}/excluir`              | `Categorias / Excluir` (GET)       | Confirmação de exclusão de categoria           |
+| `POST` | `/categorias/{id}/excluir`              | `Categorias / Excluir` (POST)      | Exclui categoria vazia                         |
 | `GET`  | `/erro`                                 | `Inicio / Erro`                    | Página de erro genérica                        |
 
 ### 7.2 Filtros de `GET /notas`
@@ -375,7 +378,8 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
   editar e excluir.
 - **Lixeira:** lista com data de exclusão e ações "Restaurar" e "Excluir definitivamente".
 - **Categorias:** lista com título, quantidade de notas e ações; formulários simples
-  de criação e edição.
+  de criação e edição; confirmação de exclusão em página própria, com bloqueio e
+  quantidade de notas quando houver vínculos.
 - **Navegação principal:** Notas, Categorias e Lixeira.
 - **Responsividade:** layout utilizável em desktop e mobile, com tabelas adaptáveis
   ou cards em telas pequenas.

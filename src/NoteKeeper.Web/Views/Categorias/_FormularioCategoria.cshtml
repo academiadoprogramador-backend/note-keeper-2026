@@ -1,0 +1,12 @@
+@model CategoriaFormularioViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Titulo" class="form-label"></label>
+    <input asp-for="Titulo"
+           class="form-control"
+           maxlength="@CategoriaFormularioViewModel.TamanhoMaximoTitulo"
+           autocomplete="off" />
+    <span asp-validation-for="Titulo" class="text-danger"></span>
+</div>

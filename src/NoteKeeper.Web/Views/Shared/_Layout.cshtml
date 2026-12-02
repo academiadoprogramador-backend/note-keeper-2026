@@ -1,4 +1,11 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var categoriasAtivo = string.Equals(
+        controllerAtual,
+        "Categorias",
+        StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
@@ -14,10 +21,44 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand" asp-controller="Inicio" asp-action="Index">NoteKeeper</a>
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target=".navbar-collapse"
+                        aria-controls="navbarPrincipal"
+                        aria-expanded="false"
+                        aria-label="Alternar navegação">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between"
+                     id="navbarPrincipal">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(categoriasAtivo ? "active" : null)"
+                               aria-current="@(categoriasAtivo ? "page" : null)"
+                               asp-controller="Categorias"
+                               asp-action="Index">Categorias</a>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </nav>
     </header>
     <div class="container">
+        @if (TempData["Sucesso"] is string mensagemSucesso)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @mensagemSucesso
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        }
+        @if (TempData["Erro"] is string mensagemErro)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @mensagemErro
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        }
         <main role="main" class="pb-3">
             @RenderBody()
         </main>

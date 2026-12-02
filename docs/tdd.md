@@ -713,7 +713,8 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 **Entregáveis:**
 
 - Serviço de aplicação, DTOs e validações de categoria.
-- `CategoriasController`, ViewModels e views `Index`, `Criar` e `Editar`.
+- `CategoriasController`, ViewModels e views `Index`, `Criar`, `Editar` e `Excluir`.
+- Página de confirmação de exclusão, com bloqueio e quantidade de notas quando houver vínculos.
 - Layout base e navegação de categorias.
 - Unicidade case-insensitive na Aplicação e no banco.
 - Bloqueio de exclusão com notas vinculadas.

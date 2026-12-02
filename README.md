@@ -4,10 +4,11 @@ Aplicação web de anotações pessoais com título, descrição, prioridade e c
 O MVP é uma aplicação **ASP.NET Core MVC com Razor Views**, renderizada no servidor,
 sem API pública e com um único usuário implícito.
 
-> **Status:** Fase 1 (Domínio e persistência) concluída. Entidades, invariantes,
-> mapeamento EF Core, migração inicial, seed de desenvolvimento e repositórios
-> estão implementados e cobertos por testes. A interface de negócio começa na
-> Fase 2 (Categorias); a página inicial continua provisória.
+> **Status:** Fase 2 (Categorias) concluída. O CRUD de categorias está
+> disponível em `/categorias`, com unicidade case-insensitive, bloqueio de
+> exclusão de categorias com notas vinculadas, confirmação de exclusão em
+> página própria, navegação responsiva e testes unitários e de integração.
+> A página inicial continua provisória e as notas entram na Fase 3.
 
 ## Stack
 
@@ -25,9 +26,9 @@ note-keeper-2026/
 ├── docs/                                  # PRD e decisões técnicas
 ├── src/
 │   ├── NoteKeeper.Dominio/                # Entidades, invariantes e exceções
-│   ├── NoteKeeper.Aplicacao/              # Interfaces de repositório e unidade de trabalho
-│   ├── NoteKeeper.Infraestrutura/         # EF Core, repositórios, migrações e seed
-│   └── NoteKeeper.Web/                    # Controllers, views e composition root
+│   ├── NoteKeeper.Aplicacao/              # Casos de uso, DTOs e contratos de persistência
+│   ├── NoteKeeper.Infraestrutura/         # EF Core, repositórios, migrações, seed e relógio
+│   └── NoteKeeper.Web/                    # Controllers, ViewModels, views e composition root
 ├── tests/
 │   ├── NoteKeeper.TestesUnitarios/
 │   └── NoteKeeper.TestesIntegracao/
@@ -114,9 +115,16 @@ Perfis do `launchSettings.json`:
 - HTTP: `http://localhost:5231`
 - HTTPS: `https://localhost:7269`
 
-Rotas técnicas da fundação:
+Rotas disponíveis:
 
 - `GET /` — página inicial provisória
+- `GET /categorias` — lista de categorias
+- `GET /categorias/nova` — formulário de criação de categoria
+- `POST /categorias/nova` — cria uma categoria
+- `GET /categorias/{id}/editar` — formulário de edição de categoria
+- `POST /categorias/{id}/editar` — renomeia uma categoria
+- `GET /categorias/{id}/excluir` — confirmação de exclusão de categoria
+- `POST /categorias/{id}/excluir` — exclui uma categoria sem notas vinculadas
 - `GET /saude` — health check da aplicação
 - `GET /erro` — página genérica de erro (status 500)
 
@@ -127,10 +135,13 @@ dotnet test NoteKeeper.slnx
 ```
 
 Os testes unitários cobrem as invariantes de `Nota` e `Categoria`, a normalização
-de título e as transições de lixeira. Os testes de integração usam uma instância
-isolada de SQL Server via Testcontainers, aplicam a migração em um banco novo e
-exercitam repositórios, unidade de trabalho, mapeamento, índices, chaves
-estrangeiras e seed. O GitHub Actions disponibiliza Docker para a suíte.
+de título, as transições de lixeira e os casos de uso de categorias. Os testes de
+integração usam uma instância isolada de SQL Server via Testcontainers, aplicam a
+migração em um banco novo e exercitam repositórios, unidade de trabalho,
+mapeamento, índices, chaves estrangeiras, seed e as rotas HTTP de categorias
+(listagem, formulários, confirmação de exclusão, validação, conflito, 404,
+antiforgery e exclusão bloqueada). O GitHub Actions disponibiliza Docker para a
+suíte.
 
 É necessário ter Docker em execução para rodar os testes de integração.
 

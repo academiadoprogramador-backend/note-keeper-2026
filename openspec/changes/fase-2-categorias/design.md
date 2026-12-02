@@ -27,14 +27,14 @@ Decisão registrada para esta fase: a contagem de notas na listagem de categoria
 
 ### 1. Serviço de aplicação único para o CRUD de categorias
 
-Criar `ICategoriaServico` e `CategoriaServico` em `NoteKeeper.Aplicacao/Categorias`, com métodos `ListarAsync`, `ObterAsync`, `CriarAsync`, `RenomearAsync` e `ExcluirAsync`. O serviço orquestra repositório + unidade de trabalho e devolve DTOs (`CategoriaDto`), mantendo a Web sem acesso ao domínio persistido.
+Criar `ICategoriaServico` e `CategoriaServico` em `NoteKeeper.Aplicacao/Categorias`, com métodos `ListarAsync`, `ObterAsync`, `ObterParaExclusaoAsync`, `CriarAsync`, `RenomearAsync` e `ExcluirAsync`. O serviço orquestra repositório + unidade de trabalho e devolve DTOs (`CategoriaDto` e `CategoriaExclusaoDto`), mantendo a Web sem acesso ao domínio persistido.
 
 - **Por que:** o TDD prevê "serviço de aplicação, DTOs e validações" e controllers finos. Um serviço por agregado é suficiente nesta fase.
 - **Alternativas descartadas:** um handler por caso de uso (complexidade e dependência desnecessárias para o MVP); regra no controller (viola a regra de dependência e dificulta testes).
 
 ### 2. Resultado explícito para exclusão e `null` para não encontrado
 
-`ObterAsync`/`RenomearAsync` devolvem `null` quando a categoria não existe; o controller traduz em `NotFound()`. `ExcluirAsync` devolve um resultado (`Excluida`, `NaoEncontrada` ou `PossuiNotas` com a quantidade), em vez de usar exceção para um desfecho de negócio esperado. Título duplicado continua lançando `ExcecaoConflitoDominio`, inclusive quando a violação vem do índice único.
+`ObterAsync`/`RenomearAsync` devolvem `null` quando a categoria não existe; o controller traduz em `NotFound()`. `ObterParaExclusaoAsync` devolve um `CategoriaExclusaoDto?` com título e quantidade de notas para montar a página de confirmação. `ExcluirAsync` devolve um resultado (`Excluida`, `NaoEncontrada` ou `PossuiNotas` com a quantidade), em vez de usar exceção para um desfecho de negócio esperado. Título duplicado continua lançando `ExcecaoConflitoDominio`, inclusive quando a violação vem do índice único.
 
 - **Por que:** o bloqueio de exclusão precisa carregar a quantidade de notas para a mensagem e é um fluxo esperado, não excepcional.
 - **Alternativas descartadas:** lançar exceção com a mensagem pronta (acopla texto de UI à Aplicação e dificulta o teste do número); devolver `bool` (perde o motivo e a contagem).
@@ -66,14 +66,14 @@ O serviço verifica `ExisteTituloAsync` antes de salvar, ignorando o próprio `I
 
 ### 6. Estrutura Web
 
-- `CategoriasController` em `Controllers`, actions `Index`, `Criar` (GET/POST), `Editar` (GET/POST) e `Excluir` (POST), com `[ValidateAntiForgeryToken]` nos POST.
-- ViewModels em `ViewModels`: `CategoriaListaViewModel` (Id, Titulo) e `CategoriaFormularioViewModel` (Id opcional, Titulo com Data Annotations).
-- Views em `Views/Categorias`: `Index.cshtml`, `Criar.cshtml` e `Editar.cshtml`, com um partial `_FormularioCategoria.cshtml` compartilhado.
+- `CategoriasController` em `Controllers`, actions `Index`, `Criar` (GET/POST), `Editar` (GET/POST), `Excluir` (GET, confirmação) e `ExcluirConfirmado` (POST), com `[ValidateAntiForgeryToken]` nos POST.
+- ViewModels em `ViewModels`: `CategoriaListaViewModel` (Id, Titulo), `CategoriaFormularioViewModel` (Id opcional, Titulo com Data Annotations) e `CategoriaExclusaoViewModel` (Id, Titulo, QuantidadeNotas, PodeExcluir).
+- Views em `Views/Categorias`: `Index.cshtml`, `Criar.cshtml`, `Editar.cshtml`, `Excluir.cshtml` e o partial `_FormularioCategoria.cshtml` compartilhado. A listagem usa link para `Excluir`; a confirmação mostra o título e, quando aplicável, o bloqueio com a quantidade de notas.
 - `_Layout.cshtml`: navbar com marca, toggler responsivo e item "Categorias" com estado ativo; área de alertas lendo `TempData["Sucesso"]`/`TempData["Erro"]`.
-- Mensagens: `TempData` para sucesso/erro; `ModelState` para validação; confirmação via `onclick="return confirm(...)"` no formulário de exclusão.
+- Mensagens: `TempData` para sucesso; a confirmação deriva a mensagem de bloqueio da quantidade de notas. POST bloqueado redireciona de volta para `GET /categorias/{id}/excluir` (PRG); POST de sucesso redireciona para `/categorias`.
 
-- **Por que:** segue as convenções de nomes e pastas do TDD (seções 10.4) e mantém o fluxo PRG.
-- **Alternativas descartadas:** retornar JSON/API (fora do MVP); usar AJAX para exclusão (dependência de JS desnecessária).
+- **Por que:** segue as convenções de nomes e pastas do TDD (seções 10.4) e mantém o fluxo PRG, com a exclusão tratada em ação e view próprias como criação e edição.
+- **Alternativas descartadas:** retornar JSON/API (fora do MVP); usar AJAX para exclusão (dependência de JS desnecessária); confirmação inline na listagem (menos explícita e sem estado de bloqueio dedicado).
 
 ### 7. Composição e registro
 
@@ -85,11 +85,11 @@ Registrar em `Program.cs` o `ICategoriaServico` (scoped) e o `IRelogio` (singlet
 - **Integração HTTP** (`NoteKeeper.TestesIntegracao/Web/CategoriasControllerTestes`): banco SQL Server isolado por teste via `SqlServerTestesFixture`, `FabricaWebTestes` com connection string e sem auto-migração/seed, e `AllowAutoRedirect = false` para verificar redirects.
 - A fábrica de testes ganha um construtor que recebe a connection string e substitui o registro do `NoteKeeperDbContext`.
 - Antiforgery é exercitado de verdade: helper extrai o token do HTML do formulário e o envia no POST; um teste dedicado envia POST sem token e espera 400.
-- Para o bloqueio de exclusão, o teste cria nota ativa e nota na lixeira diretamente pelo contexto do banco de teste, depois chama `POST /categorias/{id}/excluir`.
+- Para o bloqueio de exclusão, os testes criam nota ativa e nota na lixeira diretamente pelo contexto do banco de teste. A página `GET /categorias/{id}/excluir` é verificada sem e com notas; o POST bloqueado é verificado pelo redirecionamento de volta à confirmação.
 
 ## Risks / Trade-offs
 
-- **Acoplamento do texto de conflito à Aplicação** → manter a mensagem de duplicidade em um único ponto e reutilizá-la no `ModelState`; o texto de exclusão bloqueada fica no controller, pois depende do contexto da tela.
+- **Acoplamento do texto de conflito à Aplicação** → manter a mensagem de duplicidade em um único ponto e reutilizá-la no `ModelState`; o texto de exclusão bloqueada fica na view de confirmação, pois depende do contexto da tela.
 - **Testes de integração pesados (Testcontainers)** → reutilizar o container já compartilhado pela fixture e criar apenas o banco por teste, como na Fase 1.
 - **Diferença entre contagem de bloqueio e listagem** → documentar que a listagem não exibe contagem nesta fase; a exclusão continua contando todas as notas, inclusive da lixeira.
 - **Concorrência entre verificação e gravação** → o índice único e a tradução de SQL 2601/2627 cobrem a corrida; última escrita prevalece, conforme TD-16.
@@ -99,7 +99,7 @@ Registrar em `Program.cs` o `ICategoriaServico` (scoped) e o `IRelogio` (singlet
 
 1. Adicionar contratos e serviço na Aplicação, sem alterar o esquema.
 2. Registrar serviço e relógio em `Program.cs`.
-3. Criar controller, ViewModels e views; ajustar o layout.
+3. Criar controller, ViewModels e views (incluindo a confirmação de exclusão); ajustar o layout.
 4. Adicionar testes unitários e de integração.
 5. Executar `dotnet build` e a suíte; verificar o fluxo manual em `/categorias`.
 

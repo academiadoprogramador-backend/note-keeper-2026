@@ -1,6 +1,11 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using NoteKeeper.Infraestrutura.Persistencia;
 
 namespace NoteKeeper.TestesIntegracao.Infraestrutura;
 
@@ -9,6 +14,27 @@ namespace NoteKeeper.TestesIntegracao.Infraestrutura;
 /// </summary>
 public sealed class FabricaWebTestes : WebApplicationFactory<Program>
 {
+    private readonly string _connectionString;
+
+    /// <summary>
+    /// Cria a fábrica com uma connection string fictícia, usada por testes que
+    /// não acessam o banco.
+    /// </summary>
+    public FabricaWebTestes()
+        : this(
+            "Server=localhost,1433;Database=NoteKeeperTestes;" +
+            "Trusted_Connection=True;TrustServerCertificate=True")
+    {
+    }
+
+    /// <summary>
+    /// Cria a fábrica apontando para o banco de testes informado.
+    /// </summary>
+    public FabricaWebTestes(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -18,9 +44,19 @@ public sealed class FabricaWebTestes : WebApplicationFactory<Program>
         {
             configuracao.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:DefaultConnection"] =
-                    "Server=localhost,1433;Database=NoteKeeperTestes;Trusted_Connection=True;TrustServerCertificate=True"
+                ["ConnectionStrings:DefaultConnection"] = _connectionString
             });
+        });
+
+        // Substitui o contexto registrado pela aplicação pelo banco isolado do teste.
+        builder.ConfigureServices(servicos =>
+        {
+            servicos.RemoveAll<DbContextOptions<NoteKeeperDbContext>>();
+            servicos.RemoveAll<NoteKeeperDbContext>();
+            servicos.RemoveAll<IDbContextOptionsConfiguration<NoteKeeperDbContext>>();
+
+            servicos.AddDbContext<NoteKeeperDbContext>(opcoes =>
+                opcoes.UseSqlServer(_connectionString));
         });
     }
 }

@@ -1,0 +1,48 @@
+@model IReadOnlyList<CategoriaListaViewModel>
+
+@{
+    ViewData["Title"] = "Categorias";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Categorias</h1>
+    <a class="btn btn-primary" asp-action="Criar">Nova categoria</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="text-center border rounded bg-light p-5">
+        <h2 class="h5">Nenhuma categoria cadastrada</h2>
+        <p class="text-muted">Crie uma categoria para organizar suas notas.</p>
+        <a class="btn btn-primary" asp-action="Criar">Criar primeira categoria</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Título</th>
+                    <th scope="col" class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var categoria in Model)
+                {
+                    <tr>
+                        <td>@categoria.Titulo</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Editar"
+                               asp-route-id="@categoria.Id">Editar</a>
+                            <a class="btn btn-sm btn-outline-danger"
+                               asp-action="Excluir"
+                               asp-route-id="@categoria.Id">Excluir</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

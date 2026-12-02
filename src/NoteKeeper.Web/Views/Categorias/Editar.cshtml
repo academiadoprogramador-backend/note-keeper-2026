@@ -1,0 +1,20 @@
+@model CategoriaFormularioViewModel
+
+@{
+    ViewData["Title"] = "Editar categoria";
+}
+
+<h1 class="h3 mb-3">Editar categoria</h1>
+
+<form asp-action="Editar" asp-route-id="@Model.Id" method="post" class="col-md-6">
+    <partial name="_FormularioCategoria" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

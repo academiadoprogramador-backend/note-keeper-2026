@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using NoteKeeper.Aplicacao.Categorias;
 using NoteKeeper.Aplicacao.Comum;
 using NoteKeeper.Aplicacao.Notas;
+using NoteKeeper.Infraestrutura.Comum;
 using NoteKeeper.Infraestrutura.Persistencia;
 using NoteKeeper.Infraestrutura.Persistencia.Semeadura;
 using NoteKeeper.Infraestrutura.Repositorios;
@@ -34,6 +35,8 @@ builder.Services.AddDbContext<NoteKeeperDbContext>(opcoes =>
 builder.Services.AddScoped<INotaRepositorio, NotaRepositorio>();
 builder.Services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
 builder.Services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
+builder.Services.AddScoped<ICategoriaServico, CategoriaServico>();
+builder.Services.AddSingleton<IRelogio, RelogioSistema>();
 
 var app = builder.Build();
 

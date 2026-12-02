@@ -8,7 +8,7 @@ Define o comportamento de gerenciamento de categorias do NoteKeeper: listar, cri
 
 ### Requirement: Listagem de categorias
 
-O sistema SHALL exibir em `GET /categorias` todas as categorias cadastradas, ordenadas pelo título, com as ações de editar e excluir. Quando não houver categorias, a tela SHALL apresentar um estado vazio com chamada para criar a primeira categoria.
+O sistema SHALL exibir em `GET /categorias` todas as categorias cadastradas, ordenadas pelo título, com as ações de editar e excluir. A ação de excluir SHALL abrir a página de confirmação da categoria. Quando não houver categorias, a tela SHALL apresentar um estado vazio com chamada para criar a primeira categoria.
 
 #### Scenario: Listagem com categorias cadastradas
 
@@ -76,7 +76,21 @@ O sistema SHALL permitir renomear uma categoria existente por `GET /categorias/{
 
 ### Requirement: Exclusão de categoria
 
-O sistema SHALL permitir excluir uma categoria somente quando ela não possuir nenhuma nota vinculada, ativa ou na lixeira. A exclusão SHALL ocorrer por `POST /categorias/{id}/excluir`, exigir confirmação na interface e redirecionar para `/categorias`.
+O sistema SHALL permitir excluir uma categoria somente quando ela não possuir nenhuma nota vinculada, ativa ou na lixeira. A exclusão SHALL usar uma página dedicada: `GET /categorias/{id}/excluir` SHALL exibir a confirmação com o título da categoria e a quantidade de notas vinculadas, e `POST /categorias/{id}/excluir` SHALL processar a exclusão.
+
+#### Scenario: Confirmação de categoria sem notas
+
+- **GIVEN** que existe uma categoria sem notas vinculadas
+- **WHEN** o usuário acessa `GET /categorias/{id}/excluir`
+- **THEN** a página exibe o título da categoria e as ações de confirmar e cancelar
+- **AND** não exibe a mensagem de bloqueio por notas
+
+#### Scenario: Confirmação de categoria com notas ativas ou na lixeira
+
+- **GIVEN** que existe uma categoria com N notas vinculadas, incluindo notas na lixeira
+- **WHEN** o usuário acessa `GET /categorias/{id}/excluir`
+- **THEN** a página exibe a mensagem "Não é possível excluir: existem N nota(s) vinculada(s)."
+- **AND** não oferece a ação de confirmar a exclusão
 
 #### Scenario: Exclusão de categoria sem notas
 
@@ -85,16 +99,17 @@ O sistema SHALL permitir excluir uma categoria somente quando ela não possuir n
 - **THEN** a categoria é removida
 - **AND** o usuário é redirecionado para `/categorias` com a mensagem "Categoria excluída com sucesso."
 
-#### Scenario: Exclusão de categoria com notas ativas ou na lixeira
+#### Scenario: Exclusão bloqueada por notas ativas ou na lixeira
 
 - **GIVEN** que existe uma categoria com N notas vinculadas, incluindo notas na lixeira
-- **WHEN** o usuário tenta `POST /categorias/{id}/excluir`
+- **WHEN** o usuário envia `POST /categorias/{id}/excluir`
 - **THEN** a categoria não é removida
-- **AND** a tela exibe a mensagem "Não é possível excluir: existem N nota(s) vinculada(s)."
+- **AND** o usuário é redirecionado para a página de confirmação
+- **AND** a página exibe a mensagem "Não é possível excluir: existem N nota(s) vinculada(s)."
 
 #### Scenario: Exclusão de categoria inexistente
 
-- **WHEN** o usuário envia `POST /categorias/{id}/excluir` com um identificador inexistente
+- **WHEN** o usuário acessa `GET /categorias/{id}/excluir` ou envia `POST /categorias/{id}/excluir` com um identificador inexistente
 - **THEN** o sistema responde com status 404
 
 ### Requirement: Normalização e unicidade do título
