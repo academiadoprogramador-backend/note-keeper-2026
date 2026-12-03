@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define o casco visual compartilhado da aplicação e a navegação principal, garantindo acesso consistente à área de Categorias e uso em desktop e mobile.
+Define o casco visual compartilhado da aplicação e a navegação principal, garantindo acesso consistente às áreas de Notas, Categorias e Lixeira e uso em desktop e mobile.
 
 ## Requirements
 

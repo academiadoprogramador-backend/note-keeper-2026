@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define o ciclo de vida das notas ativas do NoteKeeper: criar, listar, consultar e editar notas com prioridade e categorias, aplicando validações, ordenação padrão e filtros combináveis.
+Define o ciclo de vida das notas do NoteKeeper: criar, listar, consultar, editar, mover para a lixeira, restaurar e excluir definitivamente, com prioridade e categorias, aplicando validações, ordenação padrão e filtros combináveis.
 
 ## Requirements
 
