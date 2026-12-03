@@ -8,6 +8,10 @@
         controllerAtual,
         "Categorias",
         StringComparison.OrdinalIgnoreCase);
+    var lixeiraAtivo = string.Equals(
+        controllerAtual,
+        "Lixeira",
+        StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -48,6 +52,12 @@
                                aria-current="@(categoriasAtivo ? "page" : null)"
                                asp-controller="Categorias"
                                asp-action="Index">Categorias</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(lixeiraAtivo ? "active" : null)"
+                               aria-current="@(lixeiraAtivo ? "page" : null)"
+                               asp-controller="Lixeira"
+                               asp-action="Index">Lixeira</a>
                         </li>
                     </ul>
                 </div>

@@ -330,7 +330,7 @@ Ativa   --ExcluirDefinitivamente--> Recusado
 
 - Notas na lixeira não podem ser editadas.
 - A restauração preserva os vínculos com categorias.
-- A exclusão definitiva é irreversível e exige confirmação na interface.
+- A exclusão definitiva é irreversível e exige confirmação em view própria.
 
 ### 7.4 Filtros e listagem
 
@@ -544,11 +544,12 @@ public sealed class Nota
 - Controllers: `NotasController`, `CategoriasController`, `LixeiraController`,
   `InicioController`.
 - Actions específicas em português: `Detalhes`, `Criar`, `Editar`, `Excluir`,
-  `Restaurar`, `ExcluirDefinitivamente`.
+  `ExcluirConfirmado`, `Restaurar`, `ExcluirDefinitivamente`,
+  `ExcluirDefinitivamenteConfirmado`.
 - `Index` é mantido como action de listagem por convenção do ASP.NET Core MVC.
 - Views com o nome da action (`Index.cshtml`, `Criar.cshtml`, `Editar.cshtml`,
-  `Detalhes.cshtml`) e pastas com o nome do controller (`Views/Notas`,
-  `Views/Categorias`, `Views/Lixeira`).
+  `Detalhes.cshtml`, `Excluir.cshtml`, `ExcluirDefinitivamente.cshtml`) e pastas
+  com o nome do controller (`Views/Notas`, `Views/Categorias`, `Views/Lixeira`).
 - ViewModels com sufixo técnico `ViewModel` e nome em português:
   `NotaFormularioViewModel`, `NotaListaViewModel`, `CategoriaFormularioViewModel`.
 - Data Annotations com mensagens em português:

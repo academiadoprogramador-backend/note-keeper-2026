@@ -114,6 +114,103 @@ public sealed class NotaServico : INotaServico
         return Mapear(nota);
     }
 
+    /// <inheritdoc />
+    public async Task<ResultadoOperacaoNota> MoverParaLixeiraAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var nota = await _notaRepositorio.ObterPorIdAsync(
+            id,
+            cancellationToken: cancellationToken);
+
+        if (nota is null)
+        {
+            return new ResultadoOperacaoNota(StatusOperacaoNota.NaoEncontrada);
+        }
+
+        nota.MoverParaLixeira(_relogio.AgoraUtc);
+        await _unidadeDeTrabalho.SalvarAlteracoesAsync(cancellationToken);
+
+        return new ResultadoOperacaoNota(StatusOperacaoNota.Sucesso);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<NotaLixeiraDto>> ListarNaLixeiraAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var notas = await _notaRepositorio.ObterNaLixeiraAsync(
+            cancellationToken);
+
+        return notas.Select(MapearLixeira).ToArray();
+    }
+
+    /// <inheritdoc />
+    public async Task<NotaLixeiraDto?> ObterNaLixeiraAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var nota = await _notaRepositorio.ObterPorIdAsync(
+            id,
+            incluirExcluidas: true,
+            cancellationToken: cancellationToken);
+
+        return nota is null || !nota.EstaNaLixeira
+            ? null
+            : MapearLixeira(nota);
+    }
+
+    /// <inheritdoc />
+    public async Task<ResultadoOperacaoNota> RestaurarAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var nota = await _notaRepositorio.ObterPorIdAsync(
+            id,
+            incluirExcluidas: true,
+            cancellationToken: cancellationToken);
+
+        if (nota is null)
+        {
+            return new ResultadoOperacaoNota(StatusOperacaoNota.NaoEncontrada);
+        }
+
+        if (!nota.EstaNaLixeira)
+        {
+            return new ResultadoOperacaoNota(StatusOperacaoNota.NotaAtiva);
+        }
+
+        nota.Restaurar(_relogio.AgoraUtc);
+        await _unidadeDeTrabalho.SalvarAlteracoesAsync(cancellationToken);
+
+        return new ResultadoOperacaoNota(StatusOperacaoNota.Sucesso);
+    }
+
+    /// <inheritdoc />
+    public async Task<ResultadoOperacaoNota> ExcluirDefinitivamenteAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var nota = await _notaRepositorio.ObterPorIdAsync(
+            id,
+            incluirExcluidas: true,
+            cancellationToken: cancellationToken);
+
+        if (nota is null)
+        {
+            return new ResultadoOperacaoNota(StatusOperacaoNota.NaoEncontrada);
+        }
+
+        if (!nota.EstaNaLixeira)
+        {
+            return new ResultadoOperacaoNota(StatusOperacaoNota.NotaAtiva);
+        }
+
+        _notaRepositorio.Remover(nota);
+        await _unidadeDeTrabalho.SalvarAlteracoesAsync(cancellationToken);
+
+        return new ResultadoOperacaoNota(StatusOperacaoNota.Sucesso);
+    }
+
     private async Task<IReadOnlyList<Categoria>> ResolverCategoriasAsync(
         IReadOnlyCollection<Guid> categoriaIds,
         CancellationToken cancellationToken)
@@ -146,12 +243,7 @@ public sealed class NotaServico : INotaServico
 
     private static NotaDto Mapear(Nota nota)
     {
-        var categorias = nota.Categorias
-            .OrderBy(categoria => categoria.Titulo)
-            .Select(categoria => new CategoriaResumoDto(
-                categoria.Id,
-                categoria.Titulo))
-            .ToArray();
+        var categorias = MapearCategorias(nota);
 
         return new NotaDto(
             nota.Id,
@@ -161,5 +253,29 @@ public sealed class NotaServico : INotaServico
             categorias,
             nota.CriadaEm,
             nota.AtualizadaEm);
+    }
+
+    private static NotaLixeiraDto MapearLixeira(Nota nota)
+    {
+        var excluidaEm = nota.ExcluidaEm
+            ?? throw new InvalidOperationException(
+                "Uma nota listada na lixeira deve ter ExcluidaEm preenchido.");
+
+        return new NotaLixeiraDto(
+            nota.Id,
+            nota.Titulo,
+            nota.Prioridade,
+            MapearCategorias(nota),
+            excluidaEm);
+    }
+
+    private static CategoriaResumoDto[] MapearCategorias(Nota nota)
+    {
+        return nota.Categorias
+            .OrderBy(categoria => categoria.Titulo)
+            .Select(categoria => new CategoriaResumoDto(
+                categoria.Id,
+                categoria.Titulo))
+            .ToArray();
     }
 }

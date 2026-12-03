@@ -52,4 +52,42 @@ public interface INotaServico
         PrioridadeNota prioridade,
         IReadOnlyCollection<Guid> categoriaIds,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Move uma nota ativa para a lixeira.
+    /// </summary>
+    /// <returns>O desfecho da operação.</returns>
+    Task<ResultadoOperacaoNota> MoverParaLixeiraAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lista as notas que estão na lixeira, na ordem de exclusão decrescente.
+    /// </summary>
+    Task<IReadOnlyList<NotaLixeiraDto>> ListarNaLixeiraAsync(
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Obtém uma nota que está na lixeira pelo identificador.
+    /// </summary>
+    /// <returns>A nota encontrada ou <c>null</c> quando não existe ou está ativa.</returns>
+    Task<NotaLixeiraDto?> ObterNaLixeiraAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Restaura uma nota que está na lixeira.
+    /// </summary>
+    /// <returns>O desfecho da operação.</returns>
+    Task<ResultadoOperacaoNota> RestaurarAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Exclui definitivamente uma nota que está na lixeira.
+    /// </summary>
+    /// <returns>O desfecho da operação.</returns>
+    Task<ResultadoOperacaoNota> ExcluirDefinitivamenteAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
 }

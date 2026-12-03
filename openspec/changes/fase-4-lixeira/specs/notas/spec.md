@@ -4,7 +4,14 @@
 
 ### Requirement: Exclusão de nota ativa
 
-O sistema SHALL mover uma nota ativa para a lixeira por `POST /notas/{id}/excluir`, preenchendo `ExcluidaEm` e `AtualizadaEm` com o instante UTC. A nota SHALL deixar de aparecer em `/notas`. Nota inexistente ou já na lixeira SHALL responder com status 404. A operação bem-sucedida SHALL redirecionar para `/notas` com a mensagem "Nota movida para a lixeira.".
+O sistema SHALL mover uma nota ativa para a lixeira somente após confirmação em view própria. `GET /notas/{id}/excluir` SHALL exibir o título da nota e as ações de confirmar e cancelar. `POST /notas/{id}/excluir` SHALL preencher `ExcluidaEm` e `AtualizadaEm` em UTC, remover a nota de `/notas` e redirecionar com a mensagem "Nota movida para a lixeira.". Nota inexistente ou na lixeira SHALL responder 404.
+
+#### Scenario: Confirmação de envio para a lixeira
+
+- **GIVEN** que existe uma nota ativa
+- **WHEN** o usuário acessa `GET /notas/{id}/excluir`
+- **THEN** a tela exibe o título da nota e as ações de confirmar e cancelar
+- **AND** a confirmação ocorre em uma view própria, sem diálogo do navegador
 
 #### Scenario: Exclusão de nota ativa
 
@@ -17,7 +24,7 @@ O sistema SHALL mover uma nota ativa para a lixeira por `POST /notas/{id}/exclui
 
 #### Scenario: Exclusão de nota inexistente ou já na lixeira
 
-- **WHEN** o usuário envia `POST /notas/{id}/excluir` com um identificador inexistente ou de uma nota que já está na lixeira
+- **WHEN** o usuário acessa `GET /notas/{id}/excluir` ou envia `POST /notas/{id}/excluir` com um identificador inexistente ou de uma nota que já está na lixeira
 - **THEN** o sistema responde com status 404
 - **AND** nenhuma nota é alterada
 
@@ -62,7 +69,15 @@ O sistema SHALL restaurar uma nota da lixeira por `POST /lixeira/{id}/restaurar`
 
 ### Requirement: Exclusão definitiva de nota
 
-O sistema SHALL excluir definitivamente uma nota por `POST /lixeira/{id}/excluir-definitivamente` somente quando ela estiver na lixeira, removendo a nota e seus vínculos com categorias de forma irreversível. Nota inexistente SHALL responder com status 404. Nota ativa SHALL ser recusada e permanecer inalterada.
+O sistema SHALL excluir definitivamente uma nota somente após confirmação em view própria. `GET /lixeira/{id}/excluir-definitivamente` SHALL exibir título, data de exclusão e ações de confirmar e cancelar; nota ativa ou inexistente SHALL responder 404. `POST /lixeira/{id}/excluir-definitivamente` SHALL remover a nota e seus vínculos somente quando ela estiver na lixeira.
+
+#### Scenario: Confirmação de exclusão definitiva
+
+- **GIVEN** que existe uma nota na lixeira
+- **WHEN** o usuário acessa `GET /lixeira/{id}/excluir-definitivamente`
+- **THEN** a tela exibe o título, a data de exclusão e as ações de confirmar e cancelar
+- **AND** informa que a ação não pode ser desfeita
+- **AND** a confirmação ocorre em uma view própria, sem diálogo do navegador
 
 #### Scenario: Exclusão definitiva de nota na lixeira
 
@@ -75,30 +90,38 @@ O sistema SHALL excluir definitivamente uma nota por `POST /lixeira/{id}/excluir
 #### Scenario: Exclusão definitiva de nota ativa é recusada
 
 - **GIVEN** que existe uma nota ativa
-- **WHEN** o usuário envia `POST /lixeira/{id}/excluir-definitivamente`
+- **WHEN** o usuário acessa `GET /lixeira/{id}/excluir-definitivamente` ou envia `POST /lixeira/{id}/excluir-definitivamente`
 - **THEN** a nota não é removida
-- **AND** o usuário é redirecionado para `/notas` com a mensagem "Apenas notas na lixeira podem ser excluídas definitivamente."
+- **AND** o acesso GET responde com status 404
+- **AND** o POST redireciona para `/notas` com a mensagem "Apenas notas na lixeira podem ser excluídas definitivamente."
 
 #### Scenario: Exclusão definitiva de nota inexistente
 
-- **WHEN** o usuário envia `POST /lixeira/{id}/excluir-definitivamente` com um identificador inexistente
+- **WHEN** o usuário acessa `GET /lixeira/{id}/excluir-definitivamente` ou envia `POST /lixeira/{id}/excluir-definitivamente` com um identificador inexistente
 - **THEN** o sistema responde com status 404
 
 ### Requirement: Confirmação das ações destrutivas
 
-A interface SHALL solicitar confirmação antes de mover uma nota para a lixeira e antes de excluir definitivamente uma nota. Cancelar a confirmação SHALL manter a nota inalterada. A restauração SHALL ser executada sem confirmação.
+A interface SHALL exigir confirmação em view própria antes de mover uma nota para a lixeira e antes de excluir definitivamente uma nota. Cancelar SHALL retornar à tela anterior sem alterar a nota. A restauração SHALL ser executada sem confirmação.
 
-#### Scenario: Confirmação antes de mover para a lixeira
+#### Scenario: Confirmação em view própria para mover para a lixeira
 
 - **GIVEN** que o usuário aciona a ação de excluir uma nota ativa
-- **WHEN** a interface solicita confirmação e o usuário confirma
+- **WHEN** a view de confirmação é exibida e o usuário confirma
 - **THEN** a nota é movida para a lixeira
 
 #### Scenario: Cancelamento da exclusão definitiva
 
-- **GIVEN** que o usuário aciona a ação de excluir definitivamente uma nota na lixeira
-- **WHEN** a interface solicita confirmação e o usuário cancela
-- **THEN** a nota permanece na lixeira e nenhuma requisição de exclusão é enviada
+- **GIVEN** que o usuário está na view de confirmação de exclusão definitiva
+- **WHEN** o usuário cancela a operação
+- **THEN** ele retorna para `/lixeira`
+- **AND** a nota permanece na lixeira e nenhuma requisição de exclusão é enviada
+
+#### Scenario: Restauração sem confirmação
+
+- **GIVEN** que existe uma nota na lixeira
+- **WHEN** o usuário envia `POST /lixeira/{id}/restaurar`
+- **THEN** a nota é restaurada diretamente, sem view de confirmação
 
 ### Requirement: Antiforgery, Post/Redirect/Get e feedback da lixeira
 

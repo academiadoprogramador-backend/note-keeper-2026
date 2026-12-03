@@ -41,6 +41,7 @@ Estender o serviço existente em `NoteKeeper.Aplicacao/Notas` com:
 ```csharp
 Task<ResultadoOperacaoNota> MoverParaLixeiraAsync(Guid id, CancellationToken);
 Task<IReadOnlyList<NotaLixeiraDto>> ListarNaLixeiraAsync(CancellationToken);
+Task<NotaLixeiraDto?> ObterNaLixeiraAsync(Guid id, CancellationToken);
 Task<ResultadoOperacaoNota> RestaurarAsync(Guid id, CancellationToken);
 Task<ResultadoOperacaoNota> ExcluirDefinitivamenteAsync(Guid id, CancellationToken);
 ```
@@ -49,6 +50,7 @@ Criar `StatusOperacaoNota` (`Sucesso`, `NaoEncontrada`, `NotaAtiva`) e `Resultad
 
 - mover busca a nota ativa com `ObterPorIdAsync(id)`, chama `MoverParaLixeira` e salva;
 - restaurar e excluir definitivamente buscam com `incluirExcluidas: true`, verificam `EstaNaLixeira`, chamam `Restaurar` ou `Remover` e salvam;
+- `ObterNaLixeiraAsync` busca com `incluirExcluidas: true` e retorna `null` para nota ativa ou inexistente, alimentando a view de confirmação da exclusão definitiva;
 - nota ausente retorna `NaoEncontrada`; nota ativa nas operações de lixeira retorna `NotaAtiva`; sucesso retorna `Sucesso`.
 
 - **Por que:** mantém o padrão de serviço por agregado da Fase 2/3, concentra a unidade de trabalho e dá ao controller um contrato explícito para 404, conflito e sucesso. Evita capturar `ExcecaoValidacaoDominio` para um caso esperado e evita 500.
@@ -63,25 +65,33 @@ Criar um record `NotaLixeiraDto(Guid Id, string Titulo, PrioridadeNota Prioridad
 
 ### 3. `NotasController.Excluir` e atualização das views de notas
 
-Adicionar a ação:
+Adicionar duas ações sobre a mesma rota:
 
 ```csharp
+[HttpGet("{id:guid}/excluir")]
+public async Task<IActionResult> Excluir(Guid id, CancellationToken cancellationToken)
+
 [HttpPost("{id:guid}/excluir")]
 [ValidateAntiForgeryToken]
-public async Task<IActionResult> Excluir(Guid id, CancellationToken cancellationToken)
+public async Task<IActionResult> ExcluirConfirmado(Guid id, CancellationToken cancellationToken)
 ```
 
-O controller mapeia `NaoEncontrada` para `NotFound()`, `Sucesso` para `TempData["Sucesso"] = "Nota movida para a lixeira."` e redireciona para `Index`. As views `Notas/Index.cshtml` e `Notas/Detalhes.cshtml` ganham um formulário POST para `/notas/{id}/excluir`, com botão "Excluir".
+O GET busca a nota ativa com `ObterAsync`, responde 404 para nota inexistente/na lixeira e devolve `NotaExclusaoViewModel` para `Views/Notas/Excluir.cshtml`, com título, categorias e ações confirmar/cancelar. O POST mapeia `NaoEncontrada` para `NotFound()`, `Sucesso` para `TempData["Sucesso"] = "Nota movida para a lixeira."` e redireciona para `Index`. As views `Notas/Index.cshtml` e `Notas/Detalhes.cshtml` passam a exibir um link "Excluir" para a view de confirmação.
 
-- **Por que:** segue o mapa de rotas do PRD (`POST /notas/{id}/excluir`) e o padrão PRG/antiforgery já usado.
-- **Alternativas descartadas:** GET para excluir (quebra semântica e permite pré-carregamento); modal com AJAX (fora do MVP).
+- **Por que:** segue o padrão de confirmação em página própria já usado em Categorias e atende ao pedido de não usar diálogo do navegador. A rota POST permanece a mesma do PRD; o GET apenas antecede a confirmação.
+- **Alternativas descartadas:** diálogo `confirm` nativo (substituído por decisão de produto); modal com AJAX (fora do MVP e sem URL própria de confirmação).
 
-### 4. Confirmação das ações destrutivas sem novas rotas
+### 4. Confirmação das ações destrutivas em views próprias
 
-As views usam `onsubmit="return confirm('...')"` nos formulários de mover para a lixeira e de excluir definitivamente; a restauração não pede confirmação. Sem JavaScript, o formulário continua funcional e executa a ação.
+Mover para a lixeira e excluir definitivamente passam por views dedicadas:
 
-- **Por que:** atende ao entregável de confirmação sem criar `GET /notas/{id}/excluir` ou `GET /lixeira/{id}/excluir-definitivamente`, que não existem no mapa de rotas normativo do PRD. O comportamento é simples, acessível e testável pela presença do atributo no HTML.
-- **Alternativas descartadas:** páginas de confirmação dedicadas (rotas não previstas); modal Bootstrap com JavaScript adicional (mais complexo e sem ganho no MVP).
+- `GET /notas/{id}/excluir` → `Views/Notas/Excluir.cshtml`; confirmação POST para a mesma rota.
+- `GET /lixeira/{id}/excluir-definitivamente` → `Views/Lixeira/ExcluirDefinitivamente.cshtml`; confirmação POST para a mesma rota.
+
+Os formulários usam o tag helper e antiforgery; cancelar retorna para `/notas` ou `/lixeira` sem executar a operação. A restauração continua sendo um POST direto, sem confirmação. Nenhuma view usa `onsubmit="return confirm(...)"`.
+
+- **Por que:** oferece confirmação explícita, testável e com contexto (título, categorias e data de exclusão), sem depender de JavaScript. Segue o padrão de exclusão de categoria já existente no projeto.
+- **Alternativas descartadas:** diálogo do navegador (não permite contexto nem aparência consistente); modal Bootstrap (mais JavaScript e sem rota própria).
 
 ### 5. `LixeiraController`, ViewModel e view
 
@@ -89,9 +99,10 @@ Criar `LixeiraController` em `Controllers` com `[Route("lixeira")]`:
 
 - `GET /lixeira` → `Index`, que chama `ListarNaLixeiraAsync` e devolve `LixeiraIndexViewModel` com `Notas` (`NotaLixeiraViewModel`: `Id`, `Titulo`, `Prioridade`, `Categorias`, `ExcluidaEm`).
 - `POST /lixeira/{id:guid}/restaurar` → `Restaurar`, com `[ValidateAntiForgeryToken]`; `NaoEncontrada` → 404; `NotaAtiva` → `TempData["Erro"] = "A nota não está na lixeira."` e redirect para `Index`; `Sucesso` → `TempData["Sucesso"] = "Nota restaurada com sucesso."` e redirect para `Index`.
-- `POST /lixeira/{id:guid}/excluir-definitivamente` → `ExcluirDefinitivamente`, com `[ValidateAntiForgeryToken]`; `NaoEncontrada` → 404; `NotaAtiva` → `TempData["Erro"] = "Apenas notas na lixeira podem ser excluídas definitivamente."` e redirect para `Notas/Index`; `Sucesso` → `TempData["Sucesso"] = "Nota excluída definitivamente."` e redirect para `Index`.
+- `GET /lixeira/{id:guid}/excluir-definitivamente` → `ExcluirDefinitivamente`, que chama `ObterNaLixeiraAsync`, responde 404 para nota ativa/inexistente e devolve a view de confirmação com título, categorias e data de exclusão.
+- `POST /lixeira/{id:guid}/excluir-definitivamente` → `ExcluirDefinitivamenteConfirmado`, com `[ValidateAntiForgeryToken]`; `NaoEncontrada` → 404; `NotaAtiva` → `TempData["Erro"] = "Apenas notas na lixeira podem ser excluídas definitivamente."` e redirect para `Notas/Index`; `Sucesso` → `TempData["Sucesso"] = "Nota excluída definitivamente."` e redirect para `Index`.
 
-A view `Views/Lixeira/Index.cshtml` usa tabela responsiva com título, prioridade (badge), categorias e data de exclusão, além das ações "Restaurar" e "Excluir definitivamente". O estado vazio explica que não há notas na lixeira e oferece link para `/notas`.
+A view `Views/Lixeira/Index.cshtml` usa tabela responsiva com título, prioridade (badge), categorias e data de exclusão, além do formulário de restauração e do link para a view de confirmação da exclusão definitiva. O estado vazio explica que não há notas na lixeira e oferece link para `/notas`.
 
 - **Por que:** segue os nomes de controller/actions/rotas do TDD 10.4 e o padrão visual das Fases 2/3. O erro de nota ativa na exclusão definitiva volta para `/notas`, onde a nota realmente está, mantendo a mensagem visível.
 - **Alternativas descartadas:** colocar as ações no `NotasController` (contraria o módulo Lixeira do TDD); devolver 409/400 (a aplicação usa PRG com mensagem amigável); redirecionar nota ativa para `/lixeira` (a nota não aparece lá).
@@ -112,16 +123,16 @@ A lixeira reutiliza `Nota.MoverParaLixeira`, `Nota.Restaurar`, `EstaNaLixeira`, 
 
 ### 8. Testes
 
-- **Unitários de Aplicação (`NotaServicoTestes`):** mover nota ativa (preenche `ExcluidaEm`/`AtualizadaEm`, preserva categorias), mover inexistente, listar somente lixeira na ordem de exclusão, restaurar (limpa `ExcluidaEm`, atualiza `AtualizadaEm`, preserva `CriadaEm` e categorias), restaurar inexistente/ativa, excluir definitivamente (remove do repositório), excluir ativa (recusa sem remover) e excluir inexistente.
+- **Unitários de Aplicação (`NotaServicoTestes`):** mover nota ativa (preenche `ExcluidaEm`/`AtualizadaEm`, preserva categorias), mover inexistente, listar somente lixeira na ordem de exclusão, obter nota da lixeira por identificador (e nulo para ativa/inexistente), restaurar (limpa `ExcluidaEm`, atualiza `AtualizadaEm`, preserva `CriadaEm` e categorias), restaurar inexistente/ativa, excluir definitivamente (remove do repositório), excluir ativa (recusa sem remover) e excluir inexistente.
 - **Unitários de Categorias:** manter/realçar o teste de `ExcluirAsync` com contagem que inclui nota na lixeira, garantindo `PossuiNotas`.
-- **Integração HTTP (`LixeiraControllerTestes`):** listagem somente de excluídas com data e ordem, estado vazio, mover via `/notas/{id}/excluir`, restauração com retorno a `/notas` e preservação de categorias, exclusão definitiva com remoção de vínculos, recusa de exclusão definitiva de nota ativa, 404 em nota inexistente, antiforgery, PRG, mensagens e confirmação no HTML.
-- **Integração HTTP (`NotasControllerTestes`):** presença da ação "Excluir" e da confirmação na listagem/detalhe, POST de exclusão movendo para a lixeira e 404 para nota inexistente.
+- **Integração HTTP (`LixeiraControllerTestes`):** listagem somente de excluídas com data e ordem, estado vazio, view de confirmação da exclusão definitiva, 404 para nota ativa/inexistente, restauração com retorno a `/notas` e preservação de categorias, exclusão definitiva com remoção de vínculos, recusa de exclusão definitiva de nota ativa, antiforgery, PRG e mensagens; verificar que nenhuma página usa `confirm(...)`.
+- **Integração HTTP (`NotasControllerTestes`):** links para a view de confirmação na listagem/detalhe, view de confirmação com título e categorias, 404 para nota ativa/inexistente na confirmação, POST de exclusão movendo para a lixeira e ausência de `confirm(...)`.
 - **Persistência (`NotaRepositorioTestes`):** confirmar os testes já existentes de `ObterNaLixeiraAsync` (somente lixeira, ordem e categorias), `ObterPorIdAsync(incluirExcluidas)` e `Remover` com cascade; ampliar apenas se algum cenário faltar.
 - **Categoria (`CategoriasControllerTestes`):** manter o teste `Excluir_ComNotaNaLixeira_DeveRedirecionarParaConfirmacaoBloqueada` como o teste específico exigido pelo TDD 12.8.
 
 ## Risks / Trade-offs
 
-- **Confirmação via `confirm` depende de JavaScript** → o formulário POST continua funcionando sem JavaScript; o requisito de confirmação é de interface e o teste verifica o atributo `onsubmit`. Aceitável para o MVP.
+- **Duas rotas GET adicionais para confirmação** → são rotas de leitura, sem efeito colateral, e seguem o padrão já usado em Categorias; o PRD/TDD e o README devem listá-las.
 - **Nota removida entre a leitura e o `SaveChanges`** → a operação retorna conflito/404 de forma amigável; não há concorrência otimista no MVP, conforme TDD 6.7.
 - **Exclusão definitiva concorrente da restauração** → a última operação vence; o cascade é atômico na unidade de trabalho. Risco registrado como limitação do MVP.
 - **Mensagem de nota ativa na exclusão definitiva redireciona para `/notas`** → escolha deliberada para manter a nota visível; o teste HTTP fixa esse contrato.
@@ -130,8 +141,8 @@ A lixeira reutiliza `Nota.MoverParaLixeira`, `Nota.Restaurar`, `EstaNaLixeira`, 
 ## Migration Plan
 
 1. Adicionar `NotaLixeiraDto`, `StatusOperacaoNota`, `ResultadoOperacaoNota` e os métodos ao contrato/implementação de `INotaServico`/`NotaServico`.
-2. Adicionar `Excluir` ao `NotasController` e os formulários/ações nas views de notas.
-3. Criar `LixeiraController`, `LixeiraIndexViewModel`, `NotaLixeiraViewModel` e `Views/Lixeira/Index.cshtml`.
+2. Adicionar as actions GET/POST de `Excluir` ao `NotasController`, a view `Views/Notas/Excluir.cshtml` e os links nas views de notas.
+3. Criar `LixeiraController` com as actions de listagem, restauração e confirmação/exclusão definitiva, os ViewModels e as views `Views/Lixeira/Index.cshtml` e `Views/Lixeira/ExcluirDefinitivamente.cshtml`.
 4. Atualizar `_Layout.cshtml` com o item Lixeira e o estado ativo.
 5. Ampliar os testes unitários e de integração; executar `dotnet build` e `dotnet test`.
 6. Atualizar `README.md` e, se necessário, `docs/tdd.md`/`docs/prd.md` para refletir a Fase 4.

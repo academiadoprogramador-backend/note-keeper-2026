@@ -1,0 +1,41 @@
+@model NotaExclusaoViewModel
+
+@{
+    ViewData["Title"] = "Excluir nota";
+}
+
+<h1 class="h3 mb-3">Mover nota para a lixeira</h1>
+
+<div class="col-md-8">
+    <div class="card">
+        <div class="card-body">
+            <p class="mb-3">
+                Deseja mover a nota
+                <strong>@Model.Titulo</strong> para a lixeira?
+            </p>
+
+            <p class="text-muted">
+                A nota poderá ser restaurada na Lixeira.
+            </p>
+
+            @if (Model.Categorias.Count > 0)
+            {
+                <p class="mb-3">
+                    <span class="fw-semibold">Categorias:</span>
+                    @string.Join(", ", Model.Categorias)
+                </p>
+            }
+
+            <div class="d-flex gap-2">
+                <form asp-action="ExcluirConfirmado"
+                      asp-route-id="@Model.Id"
+                      method="post">
+                    <button type="submit" class="btn btn-danger">
+                        Mover para a lixeira
+                    </button>
+                </form>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </div>
+    </div>
+</div>

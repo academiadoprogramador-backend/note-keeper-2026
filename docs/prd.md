@@ -214,7 +214,7 @@ Uma nota pode ter zero categorias. Uma categoria pode estar em várias notas.
 - Campos obrigatórios e limites de tamanho são validados antes de salvar.
 - Formulários inválidos retornam com os dados preenchidos e erros junto aos campos.
 - Operações concluídas exibem mensagem de sucesso.
-- Ações destrutivas exigem confirmação na interface.
+- Ações destrutivas exigem confirmação em view própria.
 - Recursos inexistentes exibem uma página amigável.
 - Erros inesperados exibem uma página genérica, sem detalhes internos.
 
@@ -267,14 +267,16 @@ conteúdo e suas categorias.
 **Como** usuário, **quero** mover notas para a lixeira e restaurá-las, **para**
 recuperar exclusões acidentais.
 
+- [ ] `GET /notas/{id}/excluir` exibe a confirmação em view própria antes de mover para a lixeira.
 - [ ] `POST /notas/{id}/excluir` move a nota ativa para a lixeira e redireciona para `/notas`.
 - [ ] A nota deixa de aparecer em `GET /notas`.
 - [ ] `GET /lixeira` lista apenas notas na lixeira, com data de exclusão.
 - [ ] `POST /lixeira/{id}/restaurar` restaura a nota e retorna para `/lixeira`.
 - [ ] Restaurar uma nota que não está na lixeira exibe 404.
+- [ ] `GET /lixeira/{id}/excluir-definitivamente` exibe a confirmação em view própria.
 - [ ] `POST /lixeira/{id}/excluir-definitivamente` remove a nota e seus vínculos.
 - [ ] Excluir definitivamente uma nota ativa é recusado e exibe mensagem de conflito.
-- [ ] As duas ações destrutivas pedem confirmação na interface.
+- [ ] As duas ações destrutivas pedem confirmação em view própria, sem diálogo do navegador.
 
 ### US-05 — Gerenciar categorias
 
@@ -312,10 +314,12 @@ Todas as rotas com `{id}` usam restrição `guid`.
 | `GET`  | `/notas/{id}`                           | `Notas / Detalhes`                 | Detalhe da nota ativa                          |
 | `GET`  | `/notas/{id}/editar`                    | `Notas / Editar` (GET)             | Formulário de edição                           |
 | `POST` | `/notas/{id}/editar`                    | `Notas / Editar` (POST)            | Atualiza nota e redireciona para o detalhe     |
-| `POST` | `/notas/{id}/excluir`                   | `Notas / Excluir`                  | Move para a lixeira                            |
+| `GET`  | `/notas/{id}/excluir`                   | `Notas / Excluir` (GET)            | Confirmação de envio para a lixeira            |
+| `POST` | `/notas/{id}/excluir`                   | `Notas / ExcluirConfirmado`        | Move para a lixeira                            |
 | `GET`  | `/lixeira`                              | `Lixeira / Index`                  | Lista de notas na lixeira                      |
 | `POST` | `/lixeira/{id}/restaurar`               | `Lixeira / Restaurar`              | Restaura nota                                  |
-| `POST` | `/lixeira/{id}/excluir-definitivamente` | `Lixeira / ExcluirDefinitivamente` | Remove nota em definitivo                      |
+| `GET`  | `/lixeira/{id}/excluir-definitivamente` | `Lixeira / ExcluirDefinitivamente` (GET) | Confirmação de exclusão definitiva       |
+| `POST` | `/lixeira/{id}/excluir-definitivamente` | `Lixeira / ExcluirDefinitivamenteConfirmado` | Remove nota em definitivo          |
 | `GET`  | `/categorias`                           | `Categorias / Index`               | Lista de categorias com contagem de notas      |
 | `GET`  | `/categorias/nova`                      | `Categorias / Criar` (GET)         | Formulário de criação                          |
 | `POST` | `/categorias/nova`                      | `Categorias / Criar` (POST)        | Cria categoria e redireciona                   |
@@ -376,7 +380,11 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
   "Salvar" e "Cancelar".
 - **Detalhe da nota:** título, descrição, prioridade, categorias e datas; ações de
   editar e excluir.
-- **Lixeira:** lista com data de exclusão e ações "Restaurar" e "Excluir definitivamente".
+- **Confirmação de exclusão de nota:** view própria com título, categorias e ações
+  de confirmar e cancelar; a exclusão definitiva também informa a data de exclusão
+  e que a ação não pode ser desfeita.
+- **Lixeira:** lista com data de exclusão, ação "Restaurar" e link para a view de
+  confirmação da exclusão definitiva.
 - **Categorias:** lista com título, quantidade de notas e ações; formulários simples
   de criação e edição; confirmação de exclusão em página própria, com bloqueio e
   quantidade de notas quando houver vínculos.

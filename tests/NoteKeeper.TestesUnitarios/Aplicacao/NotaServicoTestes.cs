@@ -413,6 +413,268 @@ public sealed class NotaServicoTestes
         Assert.AreEqual(0, _unidadeDeTrabalho.Chamadas);
     }
 
+    [TestMethod]
+    public async Task MoverParaLixeiraAsync_ComNotaAtiva_DevePreencherExcluidaEmEPreservarCategorias()
+    {
+        // Organizar
+        var categoria = AdicionarCategoriaExistente("Trabalho");
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            AgoraUtc.AddDays(-1),
+            categoria);
+
+        // Agir
+        var resultado = await _servico.MoverParaLixeiraAsync(nota.Id);
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.Sucesso, resultado.Status);
+        Assert.AreEqual(AgoraUtc, nota.ExcluidaEm);
+        Assert.AreEqual(AgoraUtc, nota.AtualizadaEm);
+        Assert.IsTrue(nota.EstaNaLixeira);
+        Assert.AreEqual(1, nota.Categorias.Count);
+        Assert.AreEqual(1, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task MoverParaLixeiraAsync_ComNotaInexistente_DeveRetornarNaoEncontrada()
+    {
+        // Agir
+        var resultado = await _servico.MoverParaLixeiraAsync(Guid.NewGuid());
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.NaoEncontrada, resultado.Status);
+        Assert.AreEqual(0, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task MoverParaLixeiraAsync_ComNotaNaLixeira_DeveRetornarNaoEncontrada()
+    {
+        // Organizar
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            AgoraUtc.AddDays(-1));
+        nota.MoverParaLixeira(AgoraUtc.AddHours(-1));
+
+        // Agir
+        var resultado = await _servico.MoverParaLixeiraAsync(nota.Id);
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.NaoEncontrada, resultado.Status);
+        Assert.AreEqual(0, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task ListarNaLixeiraAsync_DeveRetornarSomenteExcluidasNaOrdemDeExclusao()
+    {
+        // Organizar
+        var categoria = AdicionarCategoriaExistente("Trabalho");
+        AdicionarNotaExistente(
+            "Nota ativa",
+            PrioridadeNota.Alta,
+            AgoraUtc.AddDays(-3));
+
+        var excluidaAntes = AdicionarNotaExistente(
+            "Excluida antes",
+            PrioridadeNota.Media,
+            AgoraUtc.AddDays(-4),
+            categoria);
+        excluidaAntes.MoverParaLixeira(AgoraUtc.AddDays(-2));
+
+        var excluidaDepois = AdicionarNotaExistente(
+            "Excluida depois",
+            PrioridadeNota.Baixa,
+            AgoraUtc.AddDays(-5),
+            categoria);
+        excluidaDepois.MoverParaLixeira(AgoraUtc.AddDays(-1));
+
+        // Agir
+        var notas = await _servico.ListarNaLixeiraAsync();
+
+        // Verificar
+        CollectionAssert.AreEqual(
+            new[] { excluidaDepois.Id, excluidaAntes.Id },
+            notas.Select(nota => nota.Id).ToArray());
+        Assert.AreEqual(AgoraUtc.AddDays(-1), notas[0].ExcluidaEm);
+        Assert.AreEqual(1, notas[0].Categorias.Count);
+        Assert.AreEqual("Trabalho", notas[0].Categorias[0].Titulo);
+    }
+
+    [TestMethod]
+    public async Task ListarNaLixeiraAsync_SemNotas_DeveRetornarVazio()
+    {
+        // Organizar
+        AdicionarNotaExistente(
+            "Nota ativa",
+            PrioridadeNota.Alta,
+            AgoraUtc);
+
+        // Agir
+        var notas = await _servico.ListarNaLixeiraAsync();
+
+        // Verificar
+        Assert.AreEqual(0, notas.Count);
+    }
+
+    [TestMethod]
+    public async Task ObterNaLixeiraAsync_ComNotaNaLixeira_DeveRetornarDadosCompletos()
+    {
+        // Organizar
+        var categoria = AdicionarCategoriaExistente("Trabalho");
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            AgoraUtc.AddDays(-2),
+            categoria);
+        nota.MoverParaLixeira(AgoraUtc.AddDays(-1));
+
+        // Agir
+        var resultado = await _servico.ObterNaLixeiraAsync(nota.Id);
+
+        // Verificar
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual(nota.Id, resultado.Id);
+        Assert.AreEqual("Revisar proposta", resultado.Titulo);
+        Assert.AreEqual(PrioridadeNota.Alta, resultado.Prioridade);
+        Assert.AreEqual(AgoraUtc.AddDays(-1), resultado.ExcluidaEm);
+        Assert.AreEqual(1, resultado.Categorias.Count);
+        Assert.AreEqual("Trabalho", resultado.Categorias[0].Titulo);
+    }
+
+    [TestMethod]
+    public async Task ObterNaLixeiraAsync_ComNotaAtiva_DeveRetornarNulo()
+    {
+        // Organizar
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            AgoraUtc);
+
+        // Agir
+        var resultado = await _servico.ObterNaLixeiraAsync(nota.Id);
+
+        // Verificar
+        Assert.IsNull(resultado);
+    }
+
+    [TestMethod]
+    public async Task ObterNaLixeiraAsync_ComNotaInexistente_DeveRetornarNulo()
+    {
+        // Agir
+        var resultado = await _servico.ObterNaLixeiraAsync(Guid.NewGuid());
+
+        // Verificar
+        Assert.IsNull(resultado);
+    }
+
+    [TestMethod]
+    public async Task RestaurarAsync_ComNotaNaLixeira_DeveLimparExcluidaEmEPreservarDados()
+    {
+        // Organizar
+        var criadaEm = AgoraUtc.AddDays(-3);
+        var categoria = AdicionarCategoriaExistente("Trabalho");
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            criadaEm,
+            categoria);
+        nota.MoverParaLixeira(AgoraUtc.AddDays(-1));
+
+        // Agir
+        var resultado = await _servico.RestaurarAsync(nota.Id);
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.Sucesso, resultado.Status);
+        Assert.IsNull(nota.ExcluidaEm);
+        Assert.AreEqual(AgoraUtc, nota.AtualizadaEm);
+        Assert.AreEqual(criadaEm, nota.CriadaEm);
+        Assert.AreEqual(1, nota.Categorias.Count);
+        Assert.IsFalse(nota.EstaNaLixeira);
+        Assert.AreEqual(1, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task RestaurarAsync_ComNotaAtiva_DeveRetornarNotaAtivaENaoSalvar()
+    {
+        // Organizar
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            AgoraUtc);
+
+        // Agir
+        var resultado = await _servico.RestaurarAsync(nota.Id);
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.NotaAtiva, resultado.Status);
+        Assert.IsFalse(nota.EstaNaLixeira);
+        Assert.AreEqual(0, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task RestaurarAsync_ComNotaInexistente_DeveRetornarNaoEncontrada()
+    {
+        // Agir
+        var resultado = await _servico.RestaurarAsync(Guid.NewGuid());
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.NaoEncontrada, resultado.Status);
+        Assert.AreEqual(0, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task ExcluirDefinitivamenteAsync_ComNotaNaLixeira_DeveRemoverNota()
+    {
+        // Organizar
+        var categoria = AdicionarCategoriaExistente("Trabalho");
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            AgoraUtc.AddDays(-1),
+            categoria);
+        nota.MoverParaLixeira(AgoraUtc.AddHours(-1));
+
+        // Agir
+        var resultado = await _servico.ExcluirDefinitivamenteAsync(nota.Id);
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.Sucesso, resultado.Status);
+        Assert.AreEqual(1, _notaRepositorio.Removidas.Count);
+        Assert.IsFalse(_notaRepositorio.Notas.Contains(nota));
+        Assert.AreEqual(1, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task ExcluirDefinitivamenteAsync_ComNotaAtiva_DeveRetornarNotaAtivaENaoRemover()
+    {
+        // Organizar
+        var nota = AdicionarNotaExistente(
+            "Revisar proposta",
+            PrioridadeNota.Alta,
+            AgoraUtc);
+
+        // Agir
+        var resultado = await _servico.ExcluirDefinitivamenteAsync(nota.Id);
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.NotaAtiva, resultado.Status);
+        Assert.AreEqual(0, _notaRepositorio.Removidas.Count);
+        Assert.IsTrue(_notaRepositorio.Notas.Contains(nota));
+        Assert.AreEqual(0, _unidadeDeTrabalho.Chamadas);
+    }
+
+    [TestMethod]
+    public async Task ExcluirDefinitivamenteAsync_ComNotaInexistente_DeveRetornarNaoEncontrada()
+    {
+        // Agir
+        var resultado = await _servico.ExcluirDefinitivamenteAsync(Guid.NewGuid());
+
+        // Verificar
+        Assert.AreEqual(StatusOperacaoNota.NaoEncontrada, resultado.Status);
+        Assert.AreEqual(0, _unidadeDeTrabalho.Chamadas);
+    }
+
     private Categoria AdicionarCategoriaExistente(string titulo)
     {
         var categoria = Categoria.Criar(titulo, AgoraUtc);

@@ -268,6 +268,54 @@ public sealed class NotasController : Controller
         return RedirectToAction(nameof(Detalhes), new { id });
     }
 
+    /// <summary>
+    /// Exibe a confirmação para mover uma nota ativa para a lixeira.
+    /// </summary>
+    [HttpGet("{id:guid}/excluir")]
+    public async Task<IActionResult> Excluir(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var nota = await _notaServico.ObterAsync(id, cancellationToken);
+
+        if (nota is null)
+        {
+            return NotFound();
+        }
+
+        return View(new NotaExclusaoViewModel
+        {
+            Id = nota.Id,
+            Titulo = nota.Titulo,
+            Categorias = nota.Categorias
+                .Select(categoria => categoria.Titulo)
+                .ToArray()
+        });
+    }
+
+    /// <summary>
+    /// Move uma nota ativa para a lixeira.
+    /// </summary>
+    [HttpPost("{id:guid}/excluir")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ExcluirConfirmado(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var resultado = await _notaServico.MoverParaLixeiraAsync(
+            id,
+            cancellationToken);
+
+        if (resultado.Status == StatusOperacaoNota.NaoEncontrada)
+        {
+            return NotFound();
+        }
+
+        TempData["Sucesso"] = "Nota movida para a lixeira.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task PreencherCategoriasAsync(
         NotaFormularioViewModel modelo,
         CancellationToken cancellationToken)

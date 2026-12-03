@@ -717,6 +717,200 @@ public sealed class NotasControllerTestes
             (await contexto.Notas.AsNoTracking().SingleAsync()).Titulo);
     }
 
+    [TestMethod]
+    public async Task ObterIndex_ComNotaAtiva_DeveExibirLinkParaConfirmacao()
+    {
+        // Organizar
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Revisar proposta", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc);
+
+        // Agir
+        using var resposta = await _cliente.GetAsync("/notas");
+        var html = await LerHtmlAsync(resposta);
+
+        // Verificar
+        StringAssert.Contains(html, $"href=\"/notas/{nota.Id}/excluir\"");
+        StringAssert.Matches(html, new Regex(">\\s*Excluir\\s*<"));
+        Assert.IsFalse(html.Contains("confirm("));
+    }
+
+    [TestMethod]
+    public async Task ObterDetalhes_ComNotaAtiva_DeveExibirLinkParaConfirmacao()
+    {
+        // Organizar
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Revisar proposta", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc);
+
+        // Agir
+        using var resposta = await _cliente.GetAsync($"/notas/{nota.Id}");
+        var html = await LerHtmlAsync(resposta);
+
+        // Verificar
+        StringAssert.Contains(html, $"href=\"/notas/{nota.Id}/excluir\"");
+        StringAssert.Matches(html, new Regex(">\\s*Excluir\\s*<"));
+        Assert.IsFalse(html.Contains("confirm("));
+    }
+
+    [TestMethod]
+    public async Task ObterExcluir_ComNotaAtiva_DeveExibirViewDeConfirmacao()
+    {
+        // Organizar
+        var categoria = await DadosTeste.AdicionarCategoriaAsync(
+            _banco.Contexto, "Trabalho");
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Revisar proposta", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc, categoria);
+
+        // Agir
+        using var resposta = await _cliente.GetAsync(
+            $"/notas/{nota.Id}/excluir");
+        var html = await LerHtmlAsync(resposta);
+
+        // Verificar
+        Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
+        StringAssert.Contains(html, "Mover nota para a lixeira");
+        StringAssert.Contains(html, "Revisar proposta");
+        StringAssert.Contains(html, "Trabalho");
+        StringAssert.Contains(html, $"action=\"/notas/{nota.Id}/excluir\"");
+        StringAssert.Contains(html, "method=\"post\"");
+        StringAssert.Contains(html, AntiforgeryTestesHelper.NomeCampo);
+        StringAssert.Contains(html, "Cancelar");
+        Assert.IsFalse(html.Contains("confirm("));
+    }
+
+    [TestMethod]
+    public async Task ObterExcluir_ComNotaInexistenteOuNaLixeira_DeveRetornar404()
+    {
+        // Organizar
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Nota na lixeira", PrioridadeNota.Baixa,
+            DadosTeste.AgoraUtc);
+        nota.MoverParaLixeira(DadosTeste.AgoraUtc);
+        await _banco.Contexto.SaveChangesAsync();
+
+        // Agir
+        using var respostaInexistente = await _cliente.GetAsync(
+            $"/notas/{Guid.NewGuid()}/excluir");
+        using var respostaLixeira = await _cliente.GetAsync(
+            $"/notas/{nota.Id}/excluir");
+
+        // Verificar
+        Assert.AreEqual(
+            HttpStatusCode.NotFound,
+            respostaInexistente.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, respostaLixeira.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Excluir_ComNotaAtiva_DeveMoverParaLixeiraERedirecionar()
+    {
+        // Organizar
+        var categoria = await DadosTeste.AdicionarCategoriaAsync(
+            _banco.Contexto, "Trabalho");
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Revisar proposta", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc.AddDays(-1), categoria);
+
+        var token = await AntiforgeryTestesHelper.ObterTokenAsync(
+            _cliente,
+            $"/notas/{nota.Id}/excluir");
+
+        // Agir
+        using var resposta = await _cliente.PostAsync(
+            $"/notas/{nota.Id}/excluir",
+            CriarFormulario(
+                (AntiforgeryTestesHelper.NomeCampo, token)));
+
+        // Verificar
+        Assert.AreEqual(HttpStatusCode.Found, resposta.StatusCode);
+        Assert.AreEqual("/notas", resposta.Headers.Location?.ToString());
+
+        using var respostaNotas = await _cliente.GetAsync("/notas");
+        var htmlNotas = await LerHtmlAsync(respostaNotas);
+
+        StringAssert.Contains(htmlNotas, "Nota movida para a lixeira.");
+        Assert.IsFalse(htmlNotas.Contains("Revisar proposta"));
+
+        using var respostaLixeira = await _cliente.GetAsync("/lixeira");
+        StringAssert.Contains(
+            await LerHtmlAsync(respostaLixeira),
+            "Revisar proposta");
+
+        await using var contexto = _banco.CriarContexto();
+        var movida = await contexto.Notas
+            .AsNoTracking()
+            .Include(registro => registro.Categorias)
+            .SingleAsync(registro => registro.Id == nota.Id);
+
+        Assert.IsNotNull(movida.ExcluidaEm);
+        Assert.AreEqual(1, movida.Categorias.Count);
+        Assert.AreEqual(categoria.Id, movida.Categorias.Single().Id);
+    }
+
+    [TestMethod]
+    public async Task Excluir_ComNotaInexistenteOuNaLixeira_DeveRetornar404()
+    {
+        // Organizar
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Nota na lixeira", PrioridadeNota.Baixa,
+            DadosTeste.AgoraUtc);
+        nota.MoverParaLixeira(DadosTeste.AgoraUtc);
+        await _banco.Contexto.SaveChangesAsync();
+
+        var token = await AntiforgeryTestesHelper.ObterTokenAsync(
+            _cliente,
+            "/notas/nova");
+
+        // Agir
+        using var respostaInexistente = await _cliente.PostAsync(
+            $"/notas/{Guid.NewGuid()}/excluir",
+            CriarFormulario(
+                (AntiforgeryTestesHelper.NomeCampo, token)));
+        using var respostaLixeira = await _cliente.PostAsync(
+            $"/notas/{nota.Id}/excluir",
+            CriarFormulario(
+                (AntiforgeryTestesHelper.NomeCampo, token)));
+
+        // Verificar
+        Assert.AreEqual(
+            HttpStatusCode.NotFound,
+            respostaInexistente.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, respostaLixeira.StatusCode);
+
+        await using var contexto = _banco.CriarContexto();
+        var inalterada = await contexto.Notas
+            .AsNoTracking()
+            .SingleAsync(registro => registro.Id == nota.Id);
+
+        Assert.IsNotNull(inalterada.ExcluidaEm);
+    }
+
+    [TestMethod]
+    public async Task Excluir_SemAntiforgery_DeveRetornar400ENaoAlterar()
+    {
+        // Organizar
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Revisar proposta", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc);
+
+        // Agir
+        using var resposta = await _cliente.PostAsync(
+            $"/notas/{nota.Id}/excluir",
+            new FormUrlEncodedContent([]));
+
+        // Verificar
+        Assert.AreEqual(HttpStatusCode.BadRequest, resposta.StatusCode);
+
+        await using var contexto = _banco.CriarContexto();
+        var inalterada = await contexto.Notas
+            .AsNoTracking()
+            .SingleAsync(registro => registro.Id == nota.Id);
+
+        Assert.IsNull(inalterada.ExcluidaEm);
+    }
+
     private async Task<Nota> AdicionarNotaComDescricaoAsync(
         string titulo,
         string descricao,

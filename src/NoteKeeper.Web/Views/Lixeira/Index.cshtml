@@ -1,0 +1,79 @@
+@model LixeiraIndexViewModel
+
+@{
+    ViewData["Title"] = "Lixeira";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Lixeira</h1>
+    <a class="btn btn-outline-secondary"
+       asp-controller="Notas"
+       asp-action="Index">Voltar para notas</a>
+</div>
+
+@if (Model.Notas.Count == 0)
+{
+    <div class="text-center border rounded bg-light p-5">
+        <h2 class="h5">Nenhuma nota na lixeira</h2>
+        <p class="text-muted">
+            As notas excluídas aparecem aqui e podem ser restauradas ou
+            excluídas definitivamente.
+        </p>
+        <a class="btn btn-primary"
+           asp-controller="Notas"
+           asp-action="Index">Ir para notas</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Título</th>
+                    <th scope="col">Prioridade</th>
+                    <th scope="col">Categorias</th>
+                    <th scope="col">Excluída em</th>
+                    <th scope="col" class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var nota in Model.Notas)
+                {
+                    <tr>
+                        <td>@nota.Titulo</td>
+                        <td>
+                            <span class="badge @PrioridadeNotaExibicao.ObterClasseCss(nota.Prioridade)">
+                                @PrioridadeNotaExibicao.ObterNome(nota.Prioridade)
+                            </span>
+                        </td>
+                        <td>
+                            @if (nota.Categorias.Count == 0)
+                            {
+                                <span class="text-muted">Sem categorias</span>
+                            }
+                            else
+                            {
+                                @string.Join(", ", nota.Categorias)
+                            }
+                        </td>
+                        <td>@nota.ExcluidaEm.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="Restaurar"
+                                  asp-route-id="@nota.Id"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    Restaurar
+                                </button>
+                            </form>
+                            <a class="btn btn-sm btn-outline-danger"
+                               asp-action="ExcluirDefinitivamente"
+                               asp-route-id="@nota.Id">Excluir definitivamente</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
