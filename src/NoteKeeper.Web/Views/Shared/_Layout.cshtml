@@ -1,5 +1,9 @@
 ﻿@{
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var notasAtivo = string.Equals(
+        controllerAtual,
+        "Notas",
+        StringComparison.OrdinalIgnoreCase);
     var categoriasAtivo = string.Equals(
         controllerAtual,
         "Categorias",
@@ -33,6 +37,12 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between"
                      id="navbarPrincipal">
                     <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(notasAtivo ? "active" : null)"
+                               aria-current="@(notasAtivo ? "page" : null)"
+                               asp-controller="Notas"
+                               asp-action="Index">Notas</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link @(categoriasAtivo ? "active" : null)"
                                aria-current="@(categoriasAtivo ? "page" : null)"

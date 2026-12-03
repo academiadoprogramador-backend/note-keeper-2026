@@ -41,6 +41,18 @@ public sealed class CategoriaRepositorio : ICategoriaRepositorio
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Categoria>> ObterPorIdsAsync(
+        IEnumerable<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        var identificadores = ids.Distinct().ToArray();
+
+        return await _contexto.Categorias
+            .Where(categoria => identificadores.Contains(categoria.Id))
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<bool> ExisteTituloAsync(
         string titulo,
         Guid? ignorarId = null,
@@ -63,6 +75,30 @@ public sealed class CategoriaRepositorio : ICategoriaRepositorio
             .CountAsync(
                 notaCategoria => notaCategoria.CategoriaId == categoriaId,
                 cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<Guid, int>> ObterQuantidadesNotasAtivasAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var contagens = await (
+                from notaCategoria in _contexto.NotaCategorias.AsNoTracking()
+                join nota in _contexto.Notas.AsNoTracking()
+                    on notaCategoria.NotaId equals nota.Id
+                where nota.ExcluidaEm == null
+                group notaCategoria by notaCategoria.CategoriaId
+                into grupo
+                select new
+                {
+                    CategoriaId = grupo.Key,
+                    Quantidade = grupo.Count()
+                })
+            .ToDictionaryAsync(
+                contagem => contagem.CategoriaId,
+                contagem => contagem.Quantidade,
+                cancellationToken);
+
+        return contagens;
     }
 
     /// <inheritdoc />

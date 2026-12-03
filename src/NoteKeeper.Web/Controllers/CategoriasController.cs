@@ -32,7 +32,8 @@ public sealed class CategoriasController : Controller
         var modelos = categorias
             .Select(categoria => new CategoriaListaViewModel(
                 categoria.Id,
-                categoria.Titulo))
+                categoria.Titulo,
+                categoria.QuantidadeNotasAtivas))
             .ToArray();
 
         return View(modelos);

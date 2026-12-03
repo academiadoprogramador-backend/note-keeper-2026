@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using NoteKeeper.Dominio.Enums;
@@ -49,6 +50,67 @@ public sealed class CategoriasControllerTestes
         StringAssert.Contains(html, "class=\"nav-link active\"");
         StringAssert.Contains(html, "aria-current=\"page\"");
         StringAssert.Contains(html, "navbar-toggler");
+        StringAssert.Contains(html, ">Notas</a>");
+        Assert.AreEqual(1, Regex.Matches(html, "nav-link active").Count);
+    }
+
+    [TestMethod]
+    public async Task ObterIndex_ComNotasAtivasENaLixeira_DeveContarApenasAtivas()
+    {
+        // Organizar
+        var categoria = await DadosTeste.AdicionarCategoriaAsync(
+            _banco.Contexto,
+            "Trabalho");
+
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto,
+            "Nota ativa 1",
+            PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc,
+            categoria);
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto,
+            "Nota ativa 2",
+            PrioridadeNota.Media,
+            DadosTeste.AgoraUtc,
+            categoria);
+
+        var naLixeira = await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto,
+            "Nota na lixeira",
+            PrioridadeNota.Baixa,
+            DadosTeste.AgoraUtc,
+            categoria);
+        naLixeira.MoverParaLixeira(DadosTeste.AgoraUtc);
+        await _banco.Contexto.SaveChangesAsync();
+
+        // Agir
+        using var resposta = await _cliente.GetAsync("/categorias");
+        var html = await LerHtmlAsync(resposta);
+
+        // Verificar
+        Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
+        StringAssert.Contains(html, "Notas ativas");
+        StringAssert.Matches(
+            html,
+            new Regex(@"Trabalho</td>\s*<td>\s*2\s*</td>"));
+    }
+
+    [TestMethod]
+    public async Task ObterIndex_ComCategoriaSemNotasAtivas_DeveExibirZero()
+    {
+        // Organizar
+        await DadosTeste.AdicionarCategoriaAsync(_banco.Contexto, "Trabalho");
+
+        // Agir
+        using var resposta = await _cliente.GetAsync("/categorias");
+        var html = await LerHtmlAsync(resposta);
+
+        // Verificar
+        Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
+        StringAssert.Matches(
+            html,
+            new Regex(@"Trabalho</td>\s*<td>\s*0\s*</td>"));
     }
 
     [TestMethod]

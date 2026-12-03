@@ -1,4 +1,5 @@
 using NoteKeeper.Dominio.Entidades;
+using NoteKeeper.Dominio.Enums;
 
 namespace NoteKeeper.Aplicacao.Notas;
 
@@ -10,7 +11,11 @@ public interface INotaRepositorio
     /// <summary>
     /// Obtém as notas ativas, com suas categorias, na ordem padrão.
     /// </summary>
+    /// <param name="categoriaId">Categoria usada como filtro, quando informada.</param>
+    /// <param name="prioridade">Prioridade usada como filtro, quando informada.</param>
     Task<IReadOnlyList<Nota>> ObterAtivasAsync(
+        Guid? categoriaId = null,
+        PrioridadeNota? prioridade = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>

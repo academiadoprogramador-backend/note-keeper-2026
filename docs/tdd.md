@@ -315,8 +315,9 @@ mapeamento físico e as decisões de banco.
 - O título é normalizado no domínio antes de salvar e comparar.
 - A duplicidade é tratada na Aplicação e no banco.
 - A exclusão é bloqueada quando existir qualquer nota vinculada, ativa ou na lixeira.
-- A contagem exibida na listagem deve seguir a decisão de produto ainda em aberto
-  (questão 6 do planejamento); a proposta é contar apenas notas ativas.
+- A contagem exibida na listagem segue a proposta de produto de contar apenas notas
+  ativas. A decisão definitiva sobre incluir ou não a lixeira continua na questão 6
+  do planejamento e pode ser revista sem alterar as demais regras.
 
 ### 7.3 Lixeira
 

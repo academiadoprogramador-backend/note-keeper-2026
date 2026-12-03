@@ -24,6 +24,7 @@ else
             <thead>
                 <tr>
                     <th scope="col">Título</th>
+                    <th scope="col">Notas ativas</th>
                     <th scope="col" class="text-end">Ações</th>
                 </tr>
             </thead>
@@ -32,6 +33,7 @@ else
                 {
                     <tr>
                         <td>@categoria.Titulo</td>
+                        <td>@categoria.QuantidadeNotasAtivas</td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-secondary"
                                asp-action="Editar"

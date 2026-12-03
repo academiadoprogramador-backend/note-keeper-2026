@@ -23,12 +23,27 @@ public sealed class NotaRepositorio : INotaRepositorio
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Nota>> ObterAtivasAsync(
+        Guid? categoriaId = null,
+        PrioridadeNota? prioridade = null,
         CancellationToken cancellationToken = default)
     {
-        return await _contexto.Notas
+        var consulta = _contexto.Notas
             .AsNoTracking()
             .Include(nota => nota.Categorias)
-            .Where(nota => nota.ExcluidaEm == null)
+            .Where(nota => nota.ExcluidaEm == null);
+
+        if (categoriaId.HasValue)
+        {
+            consulta = consulta.Where(nota =>
+                nota.Categorias.Any(categoria => categoria.Id == categoriaId.Value));
+        }
+
+        if (prioridade.HasValue)
+        {
+            consulta = consulta.Where(nota => nota.Prioridade == prioridade.Value);
+        }
+
+        return await consulta
             .OrderByDescending(nota =>
                 nota.Prioridade == PrioridadeNota.Alta ? 3
                 : nota.Prioridade == PrioridadeNota.Media ? 2

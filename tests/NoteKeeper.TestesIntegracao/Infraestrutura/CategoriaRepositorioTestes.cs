@@ -123,6 +123,80 @@ public sealed class CategoriaRepositorioTestes
     }
 
     [TestMethod]
+    public async Task ObterPorIdsAsync_ComIdsExistentesEInexistente_DeveRetornarExistentes()
+    {
+        // Organizar
+        await using var banco = await SqlServerTestesFixture.CriarBancoAsync();
+        var contexto = banco.Contexto;
+        var trabalho = await DadosTeste.AdicionarCategoriaAsync(contexto, "Trabalho");
+        var estudos = await DadosTeste.AdicionarCategoriaAsync(contexto, "Estudos");
+        contexto.ChangeTracker.Clear();
+
+        var repositorio = new CategoriaRepositorio(contexto);
+
+        // Agir
+        var categorias = await repositorio.ObterPorIdsAsync(
+            [trabalho.Id, estudos.Id, Guid.NewGuid()]);
+
+        // Verificar
+        Assert.AreEqual(2, categorias.Count);
+        CollectionAssert.AreEquivalent(
+            new[] { trabalho.Id, estudos.Id },
+            categorias.Select(categoria => categoria.Id).ToArray());
+    }
+
+    [TestMethod]
+    public async Task ObterQuantidadesNotasAtivasAsync_DeveContarApenasAtivasPorCategoria()
+    {
+        // Organizar
+        await using var banco = await SqlServerTestesFixture.CriarBancoAsync();
+        var contexto = banco.Contexto;
+        var trabalho = await DadosTeste.AdicionarCategoriaAsync(contexto, "Trabalho");
+        var pessoal = await DadosTeste.AdicionarCategoriaAsync(contexto, "Pessoal");
+
+        await DadosTeste.AdicionarNotaAsync(
+            contexto, "Trabalho ativa 1", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc, trabalho);
+        await DadosTeste.AdicionarNotaAsync(
+            contexto, "Trabalho ativa 2", PrioridadeNota.Media,
+            DadosTeste.AgoraUtc.AddDays(-1), trabalho);
+
+        var naLixeira = await DadosTeste.AdicionarNotaAsync(
+            contexto, "Trabalho na lixeira", PrioridadeNota.Baixa,
+            DadosTeste.AgoraUtc.AddDays(-2), trabalho);
+        naLixeira.MoverParaLixeira(DadosTeste.AgoraUtc);
+        await contexto.SaveChangesAsync();
+
+        contexto.ChangeTracker.Clear();
+        var repositorio = new CategoriaRepositorio(contexto);
+
+        // Agir
+        var contagens = await repositorio.ObterQuantidadesNotasAtivasAsync();
+
+        // Verificar
+        Assert.AreEqual(2, contagens[trabalho.Id]);
+        Assert.IsFalse(contagens.ContainsKey(pessoal.Id));
+    }
+
+    [TestMethod]
+    public async Task ObterQuantidadesNotasAtivasAsync_SemNotas_DeveRetornarVazio()
+    {
+        // Organizar
+        await using var banco = await SqlServerTestesFixture.CriarBancoAsync();
+        var contexto = banco.Contexto;
+        await DadosTeste.AdicionarCategoriaAsync(contexto, "Trabalho");
+        contexto.ChangeTracker.Clear();
+
+        var repositorio = new CategoriaRepositorio(contexto);
+
+        // Agir
+        var contagens = await repositorio.ObterQuantidadesNotasAtivasAsync();
+
+        // Verificar
+        Assert.AreEqual(0, contagens.Count);
+    }
+
+    [TestMethod]
     public async Task ObterPorIdAsync_ComCategoriaExistente_DeveRetornarCategoria()
     {
         // Organizar

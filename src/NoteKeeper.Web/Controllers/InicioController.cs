@@ -8,11 +8,11 @@ namespace NoteKeeper.Web.Controllers;
 public sealed class InicioController : Controller
 {
     /// <summary>
-    /// Exibe a página inicial provisória enquanto as funcionalidades de negócio não existem.
+    /// Redireciona a página inicial para a listagem de notas.
     /// </summary>
     public IActionResult Index()
     {
-        return View();
+        return RedirectToAction("Index", "Notas");
     }
 
     /// <summary>

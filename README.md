@@ -4,11 +4,11 @@ Aplicação web de anotações pessoais com título, descrição, prioridade e c
 O MVP é uma aplicação **ASP.NET Core MVC com Razor Views**, renderizada no servidor,
 sem API pública e com um único usuário implícito.
 
-> **Status:** Fase 2 (Categorias) concluída. O CRUD de categorias está
-> disponível em `/categorias`, com unicidade case-insensitive, bloqueio de
-> exclusão de categorias com notas vinculadas, confirmação de exclusão em
-> página própria, navegação responsiva e testes unitários e de integração.
-> A página inicial continua provisória e as notas entram na Fase 3.
+> **Status:** Fase 3 (Notas) concluída. O ciclo de vida das notas ativas está
+> disponível em `/notas`, com criação, listagem, detalhe, edição, filtros
+> combináveis por categoria e prioridade, ordenação padrão e contagem de notas
+> ativas por categoria. A lixeira, a restauração e a exclusão definitiva entram
+> na Fase 4.
 
 ## Stack
 
@@ -117,8 +117,14 @@ Perfis do `launchSettings.json`:
 
 Rotas disponíveis:
 
-- `GET /` — página inicial provisória
-- `GET /categorias` — lista de categorias
+- `GET /` — redireciona para `/notas`
+- `GET /notas` — lista de notas ativas com filtros por categoria e prioridade
+- `GET /notas/nova` — formulário de criação de nota
+- `POST /notas/nova` — cria uma nota
+- `GET /notas/{id}` — detalhe de uma nota ativa
+- `GET /notas/{id}/editar` — formulário de edição de nota
+- `POST /notas/{id}/editar` — atualiza uma nota ativa
+- `GET /categorias` — lista de categorias com a contagem de notas ativas
 - `GET /categorias/nova` — formulário de criação de categoria
 - `POST /categorias/nova` — cria uma categoria
 - `GET /categorias/{id}/editar` — formulário de edição de categoria
@@ -135,13 +141,13 @@ dotnet test NoteKeeper.slnx
 ```
 
 Os testes unitários cobrem as invariantes de `Nota` e `Categoria`, a normalização
-de título, as transições de lixeira e os casos de uso de categorias. Os testes de
-integração usam uma instância isolada de SQL Server via Testcontainers, aplicam a
-migração em um banco novo e exercitam repositórios, unidade de trabalho,
-mapeamento, índices, chaves estrangeiras, seed e as rotas HTTP de categorias
-(listagem, formulários, confirmação de exclusão, validação, conflito, 404,
-antiforgery e exclusão bloqueada). O GitHub Actions disponibiliza Docker para a
-suíte.
+de título, as transições de lixeira e os casos de uso de categorias e notas. Os
+testes de integração usam uma instância isolada de SQL Server via Testcontainers,
+aplicam a migração em um banco novo e exercitam repositórios, unidade de trabalho,
+mapeamento, índices, chaves estrangeiras, seed e as rotas HTTP de notas e categorias
+(listagem, detalhe, formulários, filtros, ordenação, confirmação de exclusão,
+validação, conflito, 404, antiforgery, navegação e contagens). O GitHub Actions
+disponibiliza Docker para a suíte.
 
 É necessário ter Docker em execução para rodar os testes de integração.
 

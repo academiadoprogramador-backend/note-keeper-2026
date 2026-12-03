@@ -5,4 +5,8 @@ namespace NoteKeeper.Web.ViewModels;
 /// </summary>
 /// <param name="Id">Identificador da categoria.</param>
 /// <param name="Titulo">Título da categoria.</param>
-public sealed record CategoriaListaViewModel(Guid Id, string Titulo);
+/// <param name="QuantidadeNotasAtivas">Quantidade de notas ativas vinculadas.</param>
+public sealed record CategoriaListaViewModel(
+    Guid Id,
+    string Titulo,
+    int QuantidadeNotasAtivas);

@@ -21,6 +21,13 @@ public interface ICategoriaRepositorio
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Obtém as categorias cujos identificadores foram informados.
+    /// </summary>
+    Task<IReadOnlyList<Categoria>> ObterPorIdsAsync(
+        IEnumerable<Guid> ids,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Verifica se já existe uma categoria com o título informado.
     /// </summary>
     /// <param name="titulo">Título a ser comparado.</param>
@@ -37,6 +44,12 @@ public interface ICategoriaRepositorio
     /// </summary>
     Task<int> ContarNotasVinculadasAsync(
         Guid categoriaId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Obtém a quantidade de notas ativas vinculadas a cada categoria.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, int>> ObterQuantidadesNotasAtivasAsync(
         CancellationToken cancellationToken = default);
 
     /// <summary>

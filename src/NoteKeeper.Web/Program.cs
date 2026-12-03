@@ -36,6 +36,7 @@ builder.Services.AddScoped<INotaRepositorio, NotaRepositorio>();
 builder.Services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
 builder.Services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
 builder.Services.AddScoped<ICategoriaServico, CategoriaServico>();
+builder.Services.AddScoped<INotaServico, NotaServico>();
 builder.Services.AddSingleton<IRelogio, RelogioSistema>();
 
 var app = builder.Build();

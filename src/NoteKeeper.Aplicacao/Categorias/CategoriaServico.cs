@@ -31,13 +31,21 @@ public sealed class CategoriaServico : ICategoriaServico
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<CategoriaDto>> ListarAsync(
+    public async Task<IReadOnlyList<CategoriaListaDto>> ListarAsync(
         CancellationToken cancellationToken = default)
     {
         var categorias = await _categoriaRepositorio.ObterTodasAsync(
             cancellationToken);
 
-        return categorias.Select(Mapear).ToArray();
+        var quantidades = await _categoriaRepositorio
+            .ObterQuantidadesNotasAtivasAsync(cancellationToken);
+
+        return categorias
+            .Select(categoria => new CategoriaListaDto(
+                categoria.Id,
+                categoria.Titulo,
+                quantidades.GetValueOrDefault(categoria.Id)))
+            .ToArray();
     }
 
     /// <inheritdoc />

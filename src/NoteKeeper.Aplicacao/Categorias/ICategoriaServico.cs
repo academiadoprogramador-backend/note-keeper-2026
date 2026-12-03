@@ -6,9 +6,9 @@ namespace NoteKeeper.Aplicacao.Categorias;
 public interface ICategoriaServico
 {
     /// <summary>
-    /// Lista todas as categorias, ordenadas pelo título.
+    /// Lista todas as categorias, ordenadas pelo título, com a quantidade de notas ativas.
     /// </summary>
-    Task<IReadOnlyList<CategoriaDto>> ListarAsync(
+    Task<IReadOnlyList<CategoriaListaDto>> ListarAsync(
         CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -415,7 +415,7 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 | 3 | Migração para multiusuário       | Adicionar proprietário e isolamento por usuário em todas as consultas         | Produto     |
 | 4 | Limites de texto                 | Validar se 120/2.000/60 caracteres são adequados à experiência real           | Produto     |
 | 5 | Ordenação configurável           | Oferecer escolha de ordenação na tela em vez de ordem fixa                    | Produto     |
-| 6 | Contagem de notas por categoria  | Definir se conta apenas ativas (proposta) ou também a lixeira                 | Produto     |
+| 6 | Contagem de notas por categoria  | Implementação atual conta apenas notas ativas (proposta); decidir se inclui a lixeira | Produto     |
 | 7 | Datas e fuso horário             | Confirmar fuso padrão e se o usuário poderá alterá-lo                         | Produto     |
 | 8 | Acessibilidade e i18n            | Definir metas de acessibilidade e se haverá outros idiomas                    | Produto     |
 

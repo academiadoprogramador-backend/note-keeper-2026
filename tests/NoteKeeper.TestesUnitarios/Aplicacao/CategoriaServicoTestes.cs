@@ -90,6 +90,28 @@ public sealed class CategoriaServicoTestes
     }
 
     [TestMethod]
+    public async Task ListarAsync_ComNotasAtivas_DeveIncluirContagemPorCategoria()
+    {
+        // Organizar
+        var trabalho = AdicionarCategoriaExistente("Trabalho");
+        AdicionarCategoriaExistente("Pessoal");
+        _repositorio.NotasAtivasPorCategoria[trabalho.Id] = 2;
+
+        // Agir
+        var categorias = await _servico.ListarAsync();
+
+        // Verificar
+        Assert.AreEqual(
+            2,
+            categorias.Single(categoria => categoria.Id == trabalho.Id)
+                .QuantidadeNotasAtivas);
+        Assert.AreEqual(
+            0,
+            categorias.Single(categoria => categoria.Titulo == "Pessoal")
+                .QuantidadeNotasAtivas);
+    }
+
+    [TestMethod]
     public async Task ObterAsync_ComCategoriaInexistente_DeveRetornarNulo()
     {
         // Agir
