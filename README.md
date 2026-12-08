@@ -4,11 +4,15 @@ Aplicação web de anotações pessoais com título, descrição, prioridade e c
 O MVP é uma aplicação **ASP.NET Core MVC com Razor Views**, renderizada no servidor,
 sem API pública e com um único usuário implícito.
 
-> **Status:** Alternância de tema claro/escuro concluída, sobre a Fase 5 (Qualidade
-> e experiência). O ciclo de vida das notas está completo, com páginas amigáveis de
-> 404 e erro, cards post-it para notas e lixeira, ícones de ação locais, tema
-> claro/escuro, datas no fuso configurado, acessibilidade básica e auditoria de
-> formulários e consultas.
+> **Status:** Fases 0–5 concluídas, incluindo o incremento 5.1 de tema
+> claro/escuro. A Fase 6 (Operação e entrega) está pendente; veja o
+> [roadmap de implementação](docs/tdd.md#12-roadmap-de-implementação) para a
+> sequência, o status e a rastreabilidade das changes.
+>
+> O ciclo de vida das notas está completo, com páginas amigáveis de 404 e erro,
+> cards post-it para notas e lixeira, ícones de ação locais, tema claro/escuro,
+> datas no fuso configurado, acessibilidade básica e auditoria de formulários e
+> consultas.
 
 ## Stack
 

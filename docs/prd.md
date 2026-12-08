@@ -458,18 +458,27 @@ Sequência única de entrega, com as mesmas fases do
 Aqui o foco é o resultado percebido pelo usuário; entregáveis, dependências e
 critérios de saída detalhados estão no documento técnico.
 
-| Fase | Nome                    | Resultado para o usuário                                         | Marco |
-| ---- | ----------------------- | ---------------------------------------------------------------- | ----- |
-| 0    | Fundação                | Ambiente e solução prontos para desenvolver, sem telas de negócio | M0    |
-| 1    | Domínio e persistência  | Regras de notas, categorias e lixeira garantidas e persistidas    | M1    |
-| 2    | Categorias              | Criar, listar, renomear e excluir categorias com segurança        | M2    |
-| 3    | Notas                   | Criar, consultar, editar e filtrar notas                          | M3    |
-| 4    | Lixeira                 | Excluir, restaurar e excluir definitivamente notas                | M4    |
-| 5    | Qualidade e experiência | Interface validada, erros tratados e uso em desktop e mobile      | M5    |
-| 6    | Operação e entrega      | MVP testado, documentado e pronto para demonstração               | M6    |
+| Fase | Nome                    | Resultado para o usuário                                         | Marco | Status    | Registro |
+| ---- | ----------------------- | ---------------------------------------------------------------- | ----- | --------- | -------- |
+| 0    | Fundação                | Ambiente e solução prontos para desenvolver, sem telas de negócio | M0    | Concluída | Implementada antes do fluxo OpenSpec |
+| 1    | Domínio e persistência  | Regras de notas, categorias e lixeira garantidas e persistidas    | M1    | Concluída | Implementada antes do fluxo OpenSpec |
+| 2    | Categorias              | Criar, listar, renomear e excluir categorias com segurança        | M2    | Concluída | `2026-12-01-fase-2-categorias` |
+| 3    | Notas                   | Criar, consultar, editar e filtrar notas                          | M3    | Concluída | `2026-12-03-fase-3-notas` |
+| 4    | Lixeira                 | Excluir, restaurar e excluir definitivamente notas                | M4    | Concluída | `2026-12-03-fase-4-lixeira` |
+| 5    | Qualidade e experiência | Interface validada, erros tratados e uso em desktop e mobile      | M5    | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
+| 5.1  | Tema claro/escuro (incremento) | Alternar tema preservando identidade visual e contraste    | M5    | Concluída | `2026-12-08-fase-6-tema-claro-escuro` (nome histórico) |
+| 6    | Operação e entrega      | MVP testado, documentado e pronto para demonstração               | M6    | Pendente  | — |
 
+> O tema claro/escuro é o incremento 5.1 da Fase 5; a Fase 6 (Operação e entrega)
+> permanece pendente. O roadmap detalhado, com entregáveis e critérios de saída,
+> está na seção 12 do documento técnico.
+>
 > As histórias de usuário US-01 a US-05 são entregues nas fases 2, 3 e 4, conforme a
 > rastreabilidade da seção 12.3 do documento técnico.
+>
+> **Evoluções pós-MVP:** autenticação/multiusuário, paginação, busca textual,
+> anexos, retenção automática e demais itens em aberto formam um backlog não
+> numerado, sem prazo e sem compromisso de sequência; não são fases.
 
 ---
 

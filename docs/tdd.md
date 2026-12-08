@@ -662,30 +662,44 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
   revisão, sem bloquear a fase.
 - Questões técnicas que afetam a fase devem ser resolvidas ou explicitamente aceitas
   antes de avançar; a lista está na seção 11.
+- Mudanças alinhadas a uma fase usam `fase-N-<tema>`; incrementos de uma fase
+  concluída reutilizam o número dessa fase e mudanças fora da sequência usam nome
+  descritivo. Números de fases futuras não são reutilizados por incrementos.
 
 ### 12.2 Visão geral das fases
 
-| Fase | Nome                    | Foco                                                              | Depende de | Histórias          |
-| ---- | ----------------------- | ----------------------------------------------------------------- | ---------- | ------------------ |
-| 0    | Fundação                | Solução, projetos, tooling, SQL Server local e build/CI mínimo    | —          | —                  |
-| 1    | Domínio e persistência  | Entidades, invariantes, EF Core, migração, seed e repositórios    | 0          | —                  |
-| 2    | Categorias              | CRUD de categorias, unicidade e bloqueio de exclusão              | 1          | US-05              |
-| 3    | Notas                   | Criação, listagem, detalhe, edição, filtros e ordenação           | 2          | US-01, US-02, US-03 |
-| 4    | Lixeira                 | Exclusão lógica, listagem, restauração e exclusão definitiva      | 3          | US-04              |
-| 5    | Qualidade e experiência | Erros, segurança, acessibilidade e acabamento de interface        | 4          | —                  |
-| 6    | Operação e entrega      | Suíte completa, CI, deploy, documentação e prontidão de entrega   | 5          | —                  |
+| Fase | Nome                    | Foco                                                              | Depende de | Histórias          | Status    | Registro |
+| ---- | ----------------------- | ----------------------------------------------------------------- | ---------- | ------------------ | --------- | -------- |
+| 0    | Fundação                | Solução, projetos, tooling, SQL Server local e build/CI mínimo    | —          | —                  | Concluída | Implementada antes do fluxo OpenSpec |
+| 1    | Domínio e persistência  | Entidades, invariantes, EF Core, migração, seed e repositórios    | 0          | —                  | Concluída | Implementada antes do fluxo OpenSpec |
+| 2    | Categorias              | CRUD de categorias, unicidade e bloqueio de exclusão              | 1          | US-05              | Concluída | `2026-12-01-fase-2-categorias` |
+| 3    | Notas                   | Criação, listagem, detalhe, edição, filtros e ordenação           | 2          | US-01, US-02, US-03 | Concluída | `2026-12-03-fase-3-notas` |
+| 4    | Lixeira                 | Exclusão lógica, listagem, restauração e exclusão definitiva      | 3          | US-04              | Concluída | `2026-12-03-fase-4-lixeira` |
+| 5    | Qualidade e experiência | Erros, segurança, acessibilidade e acabamento de interface        | 4          | —                  | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
+| 5.1  | Tema claro/escuro (incremento) | Alternância de tema, contraste e identidade visual         | 5          | —                  | Concluída | `2026-12-08-fase-6-tema-claro-escuro` (nome histórico) |
+| 6    | Operação e entrega      | Suíte completa, CI, deploy, documentação e prontidão de entrega   | 5          | —                  | Pendente  | — |
 
 ### 12.3 Marcos e rastreabilidade
 
-| Marco | Fase | Resultado                                                              |
-| ----- | ---- | ---------------------------------------------------------------------- |
-| M0    | 0    | Solução compilando e SQL Server local operacional                      |
-| M1    | 1    | Domínio e persistência testados, com migração inicial                  |
-| M2    | 2    | Categorias navegáveis e protegidas por regras                          |
-| M3    | 3    | Notas criadas, listadas, editadas e filtradas                          |
-| M4    | 4    | Lixeira completa, com restauração e exclusão definitiva                |
-| M5    | 5    | MVP funcional com erros, segurança e experiência tratados              |
-| M6    | 6    | Critérios técnicos da seção 13 atendidos e entrega documentada         |
+| Marco | Fase | Resultado                                                              | Status    |
+| ----- | ---- | ---------------------------------------------------------------------- | --------- |
+| M0    | 0    | Solução compilando e SQL Server local operacional                      | Concluído |
+| M1    | 1    | Domínio e persistência testados, com migração inicial                  | Concluído |
+| M2    | 2    | Categorias navegáveis e protegidas por regras                          | Concluído |
+| M3    | 3    | Notas criadas, listadas, editadas e filtradas                          | Concluído |
+| M4    | 4    | Lixeira completa, com restauração e exclusão definitiva                | Concluído |
+| M5    | 5    | MVP funcional com erros, segurança, experiência e tema tratados        | Concluído |
+| M6    | 6    | Critérios técnicos da seção 13 atendidos e entrega documentada         | Pendente  |
+
+#### Histórico de changes arquivadas
+
+| Change | Fase | Observação |
+| ------ | ---- | ---------- |
+| `2026-12-01-fase-2-categorias` | 2 | CRUD de categorias. |
+| `2026-12-03-fase-3-notas` | 3 | Ciclo de vida de notas ativas, filtros e ordenação. |
+| `2026-12-03-fase-4-lixeira` | 4 | Exclusão lógica, restauração e exclusão definitiva. |
+| `2026-12-08-fase-5-qualidade-experiencia` | 5 | Erros, acessibilidade, cards, ícones e datas. |
+| `2026-12-08-fase-6-tema-claro-escuro` | 5.1 | Nome histórico; corresponde ao incremento de tema, não à Fase 6. |
 
 ### 12.4 Fase 0 — Fundação
 
@@ -851,6 +865,25 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - [ ] Nenhum conteúdo do usuário é renderizado com `Html.Raw`.
 - [ ] Testes de robustez passam.
 
+#### Incremento 5.1 — Tema claro/escuro (concluído)
+
+**Objetivo:** permitir alternar entre os temas claro e escuro, preservando a identidade visual e o contraste.
+
+**Entregáveis:**
+
+- Controle acessível no navbar, com preferência persistente e aderência ao sistema.
+- Aplicação do tema antes do conteúdo, sem flash.
+- Fallback sem JavaScript via `prefers-color-scheme`.
+- Variáveis de tema e contraste nos cards, badges, foco e links.
+
+**Critérios de saída (atendidos):**
+
+- Alternância e persistência funcionam nos dois temas.
+- Contraste atende ao mínimo adotado e a identidade post-it é preservada.
+- A interface permanece legível sem JavaScript.
+
+**Registro:** change arquivada `2026-12-08-fase-6-tema-claro-escuro` (nome histórico).
+
 ### 12.10 Fase 6 — Operação e entrega
 
 **Objetivo:** fechar a qualidade, automatizar a entrega e documentar a operação.
@@ -902,6 +935,19 @@ Além dos critérios específicos, toda fase deve atender:
 - Concorrência otimista, acentos na unicidade, observabilidade e deploy permanecem
   em aberto; não bloquear o MVP, mas registrar a aceitação do risco.
 - Não implementar autenticação, paginação, busca textual ou anexos durante as fases.
+
+**Evoluções pós-MVP (não numeradas, sem prazo, sem compromisso de sequência):**
+
+- Autenticação e multiusuário.
+- Paginação e busca textual.
+- Anexos.
+- Retenção automática da lixeira.
+- Ordenação configurável e contagem de notas incluindo a lixeira.
+- Limites de texto e i18n.
+- Observabilidade e evoluções de acessibilidade.
+
+Esses itens são um backlog de produto, não fases do roadmap, e não alteram a
+sequência 0–6 nem seus critérios de saída.
 
 ---
 
