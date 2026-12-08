@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace NoteKeeper.Web.ViewModels;
 
@@ -11,6 +12,7 @@ public sealed class CategoriaFormularioViewModel
     public const int TamanhoMaximoTitulo = 60;
 
     /// <summary>Identificador da categoria em edição.</summary>
+    [BindNever]
     public Guid? Id { get; set; }
 
     /// <summary>Título informado pelo usuário.</summary>

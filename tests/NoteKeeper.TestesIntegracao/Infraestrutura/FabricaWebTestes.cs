@@ -15,6 +15,7 @@ namespace NoteKeeper.TestesIntegracao.Infraestrutura;
 public sealed class FabricaWebTestes : WebApplicationFactory<Program>
 {
     private readonly string _connectionString;
+    private readonly string _fusoHorario;
 
     /// <summary>
     /// Cria a fábrica com uma connection string fictícia, usada por testes que
@@ -31,8 +32,17 @@ public sealed class FabricaWebTestes : WebApplicationFactory<Program>
     /// Cria a fábrica apontando para o banco de testes informado.
     /// </summary>
     public FabricaWebTestes(string connectionString)
+        : this(connectionString, "UTC")
+    {
+    }
+
+    /// <summary>
+    /// Cria a fábrica apontando para o banco e o fuso horário informados.
+    /// </summary>
+    public FabricaWebTestes(string connectionString, string fusoHorario)
     {
         _connectionString = connectionString;
+        _fusoHorario = fusoHorario;
     }
 
     /// <inheritdoc />
@@ -44,7 +54,8 @@ public sealed class FabricaWebTestes : WebApplicationFactory<Program>
         {
             configuracao.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:DefaultConnection"] = _connectionString
+                ["ConnectionStrings:DefaultConnection"] = _connectionString,
+                ["FusoHorario"] = _fusoHorario
             });
         });
 

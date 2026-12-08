@@ -68,11 +68,17 @@ public sealed class NotaRepositorio : INotaRepositorio
     public async Task<Nota?> ObterPorIdAsync(
         Guid id,
         bool incluirExcluidas = false,
+        bool rastrear = true,
         CancellationToken cancellationToken = default)
     {
         var consulta = _contexto.Notas
             .Include(nota => nota.Categorias)
             .AsQueryable();
+
+        if (!rastrear)
+        {
+            consulta = consulta.AsNoTracking();
+        }
 
         if (!incluirExcluidas)
         {

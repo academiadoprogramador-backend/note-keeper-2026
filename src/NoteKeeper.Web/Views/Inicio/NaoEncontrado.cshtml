@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Página não encontrada";
+}
+
+<div class="text-center py-5">
+    <i class="bi bi-search display-4 text-secondary" aria-hidden="true"></i>
+    <h1 class="display-6 mt-3">Página não encontrada</h1>
+    <p class="lead">
+        O conteúdo que você procura não existe ou não está mais disponível.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn btn-primary botao-icone"
+           asp-controller="Notas"
+           asp-action="Index">
+            <i class="bi bi-journal-text" aria-hidden="true"></i>
+            <span>Ir para notas</span>
+        </a>
+        <a class="btn btn-outline-secondary botao-icone"
+           asp-controller="Categorias"
+           asp-action="Index">
+            <i class="bi bi-tags" aria-hidden="true"></i>
+            <span>Ver categorias</span>
+        </a>
+        <a class="btn btn-outline-secondary botao-icone"
+           asp-controller="Lixeira"
+           asp-action="Index">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span>Ver lixeira</span>
+        </a>
+    </div>
+</div>

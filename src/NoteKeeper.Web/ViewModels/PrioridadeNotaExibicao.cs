@@ -38,4 +38,18 @@ public static class PrioridadeNotaExibicao
             _ => "nota-prioridade-baixa"
         };
     }
+
+    /// <summary>
+    /// Obtém a classe CSS do card de nota conforme a prioridade.
+    /// </summary>
+    public static string ObterClasseCard(PrioridadeNota prioridade)
+    {
+        return prioridade switch
+        {
+            PrioridadeNota.Baixa => "nota-card--baixa",
+            PrioridadeNota.Media => "nota-card--media",
+            PrioridadeNota.Alta => "nota-card--alta",
+            _ => "nota-card--baixa"
+        };
+    }
 }

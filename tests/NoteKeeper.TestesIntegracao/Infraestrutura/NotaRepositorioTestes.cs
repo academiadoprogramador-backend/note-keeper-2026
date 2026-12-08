@@ -236,6 +236,32 @@ public sealed class NotaRepositorioTestes
     }
 
     [TestMethod]
+    public async Task ObterPorIdAsync_SemRastreamento_DeveRetornarEntidadeDestacada()
+    {
+        // Organizar
+        await using var banco = await SqlServerTestesFixture.CriarBancoAsync();
+        var contexto = banco.Contexto;
+        var categoria = await DadosTeste.AdicionarCategoriaAsync(contexto, "Trabalho");
+        var nota = await DadosTeste.AdicionarNotaAsync(
+            contexto, "Nota de leitura", PrioridadeNota.Media,
+            DadosTeste.AgoraUtc, categoria);
+        contexto.ChangeTracker.Clear();
+
+        var repositorio = new NotaRepositorio(contexto);
+
+        // Agir
+        var encontrada = await repositorio.ObterPorIdAsync(
+            nota.Id,
+            rastrear: false);
+
+        // Verificar
+        Assert.IsNotNull(encontrada);
+        Assert.AreEqual(nota.Id, encontrada.Id);
+        Assert.AreEqual(1, encontrada.Categorias.Count);
+        Assert.AreEqual(EntityState.Detached, contexto.Entry(encontrada).State);
+    }
+
+    [TestMethod]
     public async Task ObterPorIdAsync_ComNotaAtiva_DeveRetornarNota()
     {
         // Organizar

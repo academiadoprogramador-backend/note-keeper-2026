@@ -9,11 +9,17 @@
 <form asp-action="Editar" asp-route-id="@Model.Id" method="post" class="col-md-8">
     <partial name="_FormularioNota" model="Model" />
 
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Salvar</button>
-        <a class="btn btn-outline-secondary"
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary botao-icone">
+            <i class="bi bi-check2" aria-hidden="true"></i>
+            <span>Salvar</span>
+        </button>
+        <a class="btn btn-outline-secondary botao-icone"
            asp-action="Detalhes"
-           asp-route-id="@Model.Id">Cancelar</a>
+           asp-route-id="@Model.Id">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+            <span>Cancelar</span>
+        </a>
     </div>
 </form>
 

@@ -11,7 +11,8 @@ As fases 2 a 4 entregaram os fluxos funcionais de categorias, notas e lixeira, m
 - Revisar o tratamento de erros esperados para que entradas inválidas e conflitos continuem exibindo feedback amigável, com status 200 ou redirecionamento, sem erro 500.
 - Reforçar acessibilidade e responsividade: link para pular a navegação, landmarks, foco visível, erros anunciados e ações utilizáveis no mobile.
 - Substituir as tabelas de `/notas` e `/lixeira` por cards estilo post-it em todas as larguras, mantendo a tabela de categorias em contêiner rolável.
-- Adicionar Bootstrap Icons localmente e aplicar ícones aos botões e links de ação, sempre ao lado do rótulo textual e com o mesmo ícone para a mesma ação em todas as telas.
+- Adicionar Bootstrap Icons localmente e aplicar ícones aos controles de ação. As ações compactas de cards e tabelas usam apenas o ícone visível, com `title` e `aria-label`; as ações primárias de formulários e chamadas para ação mantêm ícone e rótulo textual.
+- Revelar as ações de cada card somente no hover (desktop), no foco por teclado ou no toque/seleção (mobile), sem deslocar o layout e sem remover o acesso por teclado ou tecnologia assistiva.
 - Incluir transições discretas de hover/foco nos controles com ícone, respeitando `prefers-reduced-motion` e sem depender de CDN.
 - Centralizar a exibição de datas no fuso horário configurado, substituindo a exibição direta dos valores UTC.
 - Padronizar badges de prioridade e estados vazios entre notas, categorias e lixeira.
@@ -24,7 +25,7 @@ As fases 2 a 4 entregaram os fluxos funcionais de categorias, notas e lixeira, m
 ### New Capabilities
 
 - `tratamento-de-erros`: páginas de recurso não encontrado e de erro inesperado, ausência de detalhes internos e feedback consistente para erros esperados.
-- `experiencia-do-usuario`: acessibilidade básica, responsividade, cards estilo post-it para notas e lixeira, ícones de ação com Bootstrap Icons local, apresentação de datas, badges e estados vazios, além de proteção dos formulários contra overposting.
+- `experiencia-do-usuario`: acessibilidade básica, responsividade, cards estilo post-it para notas e lixeira, ações compactas com ícones locais e revelação sob demanda, apresentação de datas, badges e estados vazios, além de proteção dos formulários contra overposting.
 
 ### Modified Capabilities
 

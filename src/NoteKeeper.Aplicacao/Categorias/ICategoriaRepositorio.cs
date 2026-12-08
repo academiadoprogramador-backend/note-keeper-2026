@@ -16,9 +16,15 @@ public interface ICategoriaRepositorio
     /// <summary>
     /// Obtém uma categoria pelo identificador.
     /// </summary>
+    /// <param name="id">Identificador da categoria.</param>
+    /// <param name="cancellationToken">Token de cancelamento da operação.</param>
+    /// <param name="rastrear">
+    /// Quando falso, usa consulta sem rastreamento para leituras.
+    /// </param>
     Task<Categoria?> ObterPorIdAsync(
         Guid id,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool rastrear = true);
 
     /// <summary>
     /// Obtém as categorias cujos identificadores foram informados.

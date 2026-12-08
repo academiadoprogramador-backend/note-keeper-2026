@@ -15,6 +15,7 @@ public sealed class NotaFormularioViewModel
     public const int TamanhoMaximoDescricao = 2000;
 
     /// <summary>Identificador da nota em edição.</summary>
+    [BindNever]
     public Guid? Id { get; set; }
 
     /// <summary>Título informado pelo usuário.</summary>

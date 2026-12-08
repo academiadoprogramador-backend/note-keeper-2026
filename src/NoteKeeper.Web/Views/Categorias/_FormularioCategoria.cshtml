@@ -1,12 +1,18 @@
 @model CategoriaFormularioViewModel
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div asp-validation-summary="All"
+     class="text-danger validation-summary"
+     role="alert"
+     aria-live="assertive"></div>
 
 <div class="mb-3">
     <label asp-for="Titulo" class="form-label"></label>
     <input asp-for="Titulo"
            class="form-control"
            maxlength="@CategoriaFormularioViewModel.TamanhoMaximoTitulo"
-           autocomplete="off" />
-    <span asp-validation-for="Titulo" class="text-danger"></span>
+           autocomplete="off"
+           aria-describedby="Titulo-erro" />
+    <span id="Titulo-erro"
+          asp-validation-for="Titulo"
+          class="text-danger"></span>
 </div>

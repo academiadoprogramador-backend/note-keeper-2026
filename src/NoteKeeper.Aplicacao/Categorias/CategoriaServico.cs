@@ -55,7 +55,8 @@ public sealed class CategoriaServico : ICategoriaServico
     {
         var categoria = await _categoriaRepositorio.ObterPorIdAsync(
             id,
-            cancellationToken);
+            cancellationToken: cancellationToken,
+            rastrear: false);
 
         return categoria is null ? null : Mapear(categoria);
     }
@@ -67,7 +68,8 @@ public sealed class CategoriaServico : ICategoriaServico
     {
         var categoria = await _categoriaRepositorio.ObterPorIdAsync(
             id,
-            cancellationToken);
+            cancellationToken: cancellationToken,
+            rastrear: false);
 
         if (categoria is null)
         {

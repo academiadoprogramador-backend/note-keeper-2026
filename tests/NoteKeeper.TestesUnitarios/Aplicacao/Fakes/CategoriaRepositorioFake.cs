@@ -40,7 +40,8 @@ internal sealed class CategoriaRepositorioFake : ICategoriaRepositorio
     /// <inheritdoc />
     public Task<Categoria?> ObterPorIdAsync(
         Guid id,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool rastrear = true)
     {
         return Task.FromResult(
             Categorias.FirstOrDefault(categoria => categoria.Id == id));

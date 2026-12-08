@@ -4,15 +4,17 @@ Aplicação web de anotações pessoais com título, descrição, prioridade e c
 O MVP é uma aplicação **ASP.NET Core MVC com Razor Views**, renderizada no servidor,
 sem API pública e com um único usuário implícito.
 
-> **Status:** Fase 4 (Lixeira) concluída. O ciclo de vida das notas está completo:
-> criação, listagem, detalhe, edição e filtros em `/notas`; exclusão lógica com
-> restauração e exclusão definitiva em `/lixeira`; confirmação nas ações
-> destrutivas; e contagem de notas ativas por categoria.
+> **Status:** Fase 5 (Qualidade e experiência) concluída. O ciclo de vida das notas
+> está completo, com páginas amigáveis de 404 e erro, cards post-it para notas e
+> lixeira, ícones de ação locais, datas no fuso configurado, acessibilidade básica
+> e auditoria de formulários e consultas.
 
 ## Stack
 
 - .NET 10 / ASP.NET Core MVC com Razor Views
 - Bootstrap 5 local (sem dependência de CDN)
+- Bootstrap Icons 1.13.1 local para os ícones de ação (licença em
+  `src/NoteKeeper.Web/wwwroot/lib/bootstrap-icons/LICENSE`)
 - EF Core 10 + SQL Server
 - SQL Server 2022 em container via Docker Compose
 - MSTest + `WebApplicationFactory`; Testcontainers para testes de integração
@@ -114,6 +116,12 @@ Perfis do `launchSettings.json`:
 - HTTP: `http://localhost:5231`
 - HTTPS: `https://localhost:7269`
 
+### Fuso horário
+
+As datas são persistidas em UTC e exibidas no fuso configurado em
+`FusoHorario` no `appsettings.json`. O padrão é `America/Sao_Paulo`; um
+identificador inválido gera aviso no log e a aplicação usa UTC como fallback.
+
 Rotas disponíveis:
 
 - `GET /` — redireciona para `/notas`
@@ -138,6 +146,23 @@ Rotas disponíveis:
 - `POST /categorias/{id}/excluir` — exclui uma categoria sem notas vinculadas
 - `GET /saude` — health check da aplicação
 - `GET /erro` — página genérica de erro (status 500)
+- `GET /erro/{statusCode}` — página amigável de 404 e demais erros HTTP
+
+## Experiência e acessibilidade
+
+- Notas ativas e lixeira usam cards estilo post-it em todas as larguras; a
+  listagem de categorias permanece em tabela com contêiner rolável.
+- As ações compactas dos cards e da tabela de categorias usam apenas o ícone
+  visível, com `title` e `aria-label` para tooltip e nome acessível; as ações
+  primárias mantêm ícone e rótulo textual. Os assets são locais, sem CDN.
+- As ações dos cards aparecem no hover (desktop), no foco por teclado e no
+  toque/seleção (mobile), com fechamento ao tocar fora ou pressionar `Escape`.
+- O layout oferece link para pular a navegação, `main` focável, navegação com
+  `aria-current`, mensagens de feedback anunciadas e foco visível.
+- Formulários exibem resumo de validação acima dos campos, erros associados por
+  `aria-describedby` e preservam os dados informados.
+- Recursos inexistentes exibem uma página 404 amigável; erros inesperados são
+  registrados em log estruturado e exibem a página genérica `/erro`.
 
 ## Testes
 
@@ -152,10 +177,22 @@ Testcontainers, aplicam a migração em um banco novo e exercitam repositórios,
 unidade de trabalho, mapeamento, índices, chaves estrangeiras, seed e as rotas HTTP
 de notas, lixeira e categorias (listagem, detalhe, formulários, filtros, ordenação,
 exclusão lógica, restauração, exclusão definitiva, confirmação de ações destrutivas,
-validação, conflito, 404, antiforgery, navegação e contagens). O GitHub Actions
+validação, conflito, 404 amigável, página de erro 500, antiforgery, overposting,
+cards post-it, ícones locais, ações compactas, revelação sob demanda,
+acessibilidade, conversão de datas, navegação e contagens). O GitHub Actions
 disponibiliza Docker para a suíte.
 
 É necessário ter Docker em execução para rodar os testes de integração.
+
+## Qualidade de consultas e formulários
+
+- As leituras de listagem usam `AsNoTracking` e `Include` para as categorias,
+  mantendo os índices de `ExcluidaEm`, `Prioridade`, `TituloNormalizado` e
+  `NotaCategoria.CategoriaId` já criados na migração inicial.
+- Todas as actions POST usam `[ValidateAntiForgeryToken]`, e os formulários
+  seguem Post/Redirect/Get.
+- Os ViewModels usam `[BindNever]` no identificador de rota e aceitam apenas os
+  campos previstos, evitando overposting.
 
 ## EF Core
 

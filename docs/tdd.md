@@ -199,7 +199,7 @@ Responsabilidades no fluxo:
 | Componente            | Decisão                                                       | Observação                                              |
 | --------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
 | Plataforma            | .NET 10 / ASP.NET Core                                        | Versão LTS disponível no ambiente.                      |
-| Interface             | Razor Views + Bootstrap 5 local                               | Sem dependência de CDN para o funcionamento básico.     |
+| Interface             | Razor Views + Bootstrap 5 e Bootstrap Icons 1.13.1 locais      | Sem dependência de CDN para o funcionamento básico.     |
 | Persistência          | EF Core 10 + provider SQL Server                              | Migrações code-first.                                   |
 | Banco local           | SQL Server em container via Docker Compose                    | Volume persistente e senha via variável de ambiente.    |
 | Testes                | MSTest + `WebApplicationFactory` + Testcontainers             | Testes unitários e de integração.                       |
@@ -294,7 +294,10 @@ mapeamento físico e as decisões de banco.
 ### 6.9 Datas e fuso horário
 
 - Persistência em UTC.
-- Conversão para o fuso local configurado na camada Web, antes de exibir.
+- Conversão para o fuso local configurado na camada Web, antes de exibir, por
+  meio de `IConversorDataHora` e do formato `dd/MM/yyyy HH:mm`.
+- O fuso é lido de `FusoHorario` no `appsettings.json`, com padrão
+  `America/Sao_Paulo`; um identificador inválido gera aviso no log e usa UTC.
 - O MVP não oferece configuração de fuso por usuário.
 
 ---
@@ -380,6 +383,11 @@ Ativa   --ExcluirDefinitivamente--> Recusado
 
 - Não há API pública, portanto não há contrato `ProblemDetails` no MVP.
 - Exceções esperadas da Aplicação são convertidas em mensagens de interface.
+- Recursos inexistentes são tratados por status code pages, que reexecutam
+  `/erro/{statusCode}`; o 404 usa a página amigável e os demais erros usam a
+  página genérica.
+- Um middleware registra erros inesperados com método, caminho e exceção em
+  português, sem corpo de requisição ou dados sensíveis.
 - Exceções inesperadas não expõem detalhes internos ao usuário.
 
 ### 8.3 Segurança
@@ -426,7 +434,11 @@ Ativa   --ExcluirDefinitivamente--> Recusado
 - Bloqueio de exclusão de categoria com notas ativas e na lixeira.
 - Validação de campos obrigatórios e limites de tamanho.
 - Redirects após POST e mensagens de feedback.
-- Páginas 404 para recursos inexistentes.
+- Páginas 404 amigáveis e página `/erro` genérica, sem detalhes internos.
+- Registro estruturado de erros inesperados.
+- Cards post-it, ações compactas com ícones locais, revelação sob demanda,
+  acessibilidade básica e datas no fuso configurado.
+- Overposting, antiforgery em todas as actions POST e preservação de formulários inválidos.
 
 ### 9.3 Convenções de teste
 
@@ -561,6 +573,17 @@ public sealed class Nota
 - Nomes de campos gerados pelo model binding seguem o ViewModel (`Titulo`,
   `Descricao`, `Prioridade`, `CategoriasSelecionadas`).
 - Formulários usam tag helpers, antiforgery e PRG.
+- Notas ativas e lixeira usam cards estilo post-it; categorias permanecem em
+  tabela contida em contêiner rolável.
+- Ícones usam Bootstrap Icons local e não há CDN. Ações compactas de cards e
+  tabelas exibem apenas o ícone, com `title` e `aria-label`; ações primárias
+  mantêm ícone e rótulo textual.
+- As ações dos cards são reveladas no hover (desktop), `:focus-within` (teclado)
+  e toque/seleção (mobile), sem deslocar o layout; `site.js` fecha a seleção ao
+  tocar fora ou pressionar `Escape`.
+- O layout oferece link de salto, `main` focável, `aria-current`, mensagens de
+  feedback anunciadas e erros de formulário associados por `aria-describedby`.
+- Datas são exibidas por `IConversorDataHora`, nunca por `ToString` direto do UTC.
 
 ### 10.5 Testes
 
@@ -799,8 +822,9 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - Logging estruturado de erros inesperados.
 - Auditoria de antiforgery, PRG e overposting em todos os formulários.
 - Ajustes de responsividade, acessibilidade, datas, badges e estados vazios.
+- Cards estilo post-it para notas e lixeira e ícones de ação com Bootstrap Icons local.
 - Verificação de consultas: `AsNoTracking`, índices e ausência de N+1 evidente.
-- Testes de erro, 404, antiforgery e validação.
+- Testes de erro, 404, antiforgery, overposting e acessibilidade.
 
 **Critérios de saída:**
 
@@ -809,6 +833,8 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - [ ] Todas as ações POST usam antiforgery e redirecionam após sucesso.
 - [ ] Formulários inválidos preservam os dados e exibem erros por campo.
 - [ ] O layout é utilizável em desktop e mobile.
+- [ ] Notas e lixeira usam cards post-it, categorias permanece em tabela rolável, os ícones são locais e as ações compactas são reveladas sob demanda.
+- [ ] Datas são exibidas no fuso configurado.
 - [ ] Labels, foco e mensagens atendem ao básico de acessibilidade.
 - [ ] Nenhum conteúdo do usuário é renderizado com `Html.Raw`.
 - [ ] Testes de robustez passam.

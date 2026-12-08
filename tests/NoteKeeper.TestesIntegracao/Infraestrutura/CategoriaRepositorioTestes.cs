@@ -216,4 +216,27 @@ public sealed class CategoriaRepositorioTestes
         Assert.AreEqual("Trabalho", encontrada.Titulo);
         Assert.AreEqual(EntityState.Unchanged, contexto.Entry(encontrada).State);
     }
+
+    [TestMethod]
+    public async Task ObterPorIdAsync_SemRastreamento_DeveRetornarEntidadeDestacada()
+    {
+        // Organizar
+        await using var banco = await SqlServerTestesFixture.CriarBancoAsync();
+        var contexto = banco.Contexto;
+        var categoria = await DadosTeste.AdicionarCategoriaAsync(
+            contexto, "Trabalho");
+        contexto.ChangeTracker.Clear();
+
+        var repositorio = new CategoriaRepositorio(contexto);
+
+        // Agir
+        var encontrada = await repositorio.ObterPorIdAsync(
+            categoria.Id,
+            rastrear: false);
+
+        // Verificar
+        Assert.IsNotNull(encontrada);
+        Assert.AreEqual(categoria.Id, encontrada.Id);
+        Assert.AreEqual(EntityState.Detached, contexto.Entry(encontrada).State);
+    }
 }

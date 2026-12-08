@@ -60,6 +60,7 @@ public sealed class NotaServico : INotaServico
     {
         var nota = await _notaRepositorio.ObterPorIdAsync(
             id,
+            rastrear: false,
             cancellationToken: cancellationToken);
 
         return nota is null ? null : Mapear(nota);
@@ -152,6 +153,7 @@ public sealed class NotaServico : INotaServico
         var nota = await _notaRepositorio.ObterPorIdAsync(
             id,
             incluirExcluidas: true,
+            rastrear: false,
             cancellationToken: cancellationToken);
 
         return nota is null || !nota.EstaNaLixeira

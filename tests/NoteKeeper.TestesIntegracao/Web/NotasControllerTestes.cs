@@ -731,7 +731,9 @@ public sealed class NotasControllerTestes
 
         // Verificar
         StringAssert.Contains(html, $"href=\"/notas/{nota.Id}/excluir\"");
-        StringAssert.Matches(html, new Regex(">\\s*Excluir\\s*<"));
+        StringAssert.Contains(html, "title=\"Excluir\"");
+        StringAssert.Contains(html, "aria-label=\"Excluir\"");
+        Assert.IsFalse(html.Contains("<span>Excluir</span>"));
         Assert.IsFalse(html.Contains("confirm("));
     }
 

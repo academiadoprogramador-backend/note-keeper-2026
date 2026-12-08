@@ -4,14 +4,25 @@
     ViewData["Title"] = "Detalhes da nota";
 }
 
-<div class="d-flex justify-content-between align-items-start mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <h1 class="h3 mb-0">@Model.Titulo</h1>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary" asp-action="Editar" asp-route-id="@Model.Id">Editar</a>
-        <a class="btn btn-outline-danger"
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary botao-icone"
+           asp-action="Editar"
+           asp-route-id="@Model.Id">
+            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            <span>Editar</span>
+        </a>
+        <a class="btn btn-outline-danger botao-icone"
            asp-action="Excluir"
-           asp-route-id="@Model.Id">Excluir</a>
-        <a class="btn btn-outline-secondary" asp-action="Index">Voltar</a>
+           asp-route-id="@Model.Id">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span>Excluir</span>
+        </a>
+        <a class="btn btn-outline-secondary botao-icone" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Voltar</span>
+        </a>
     </div>
 </div>
 
@@ -53,10 +64,10 @@
             </dd>
 
             <dt class="col-sm-3">Criada em</dt>
-            <dd class="col-sm-9">@Model.CriadaEm.ToString("dd/MM/yyyy HH:mm")</dd>
+            <dd class="col-sm-9">@ConversorDataHora.Exibir(Model.CriadaEm)</dd>
 
             <dt class="col-sm-3">Atualizada em</dt>
-            <dd class="col-sm-9 mb-0">@Model.AtualizadaEm.ToString("dd/MM/yyyy HH:mm")</dd>
+            <dd class="col-sm-9 mb-0">@ConversorDataHora.Exibir(Model.AtualizadaEm)</dd>
         </dl>
     </div>
 </div>

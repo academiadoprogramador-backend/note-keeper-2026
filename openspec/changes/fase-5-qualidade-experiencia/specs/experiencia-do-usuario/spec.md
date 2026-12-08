@@ -102,25 +102,25 @@ As listagens de notas ativas e da lixeira SHALL ser apresentadas como cards esti
 
 ### Requirement: Ícones nos botões de ação
 
-Os botões e links de ação SHALL exibir um ícone do Bootstrap Icons ao lado do rótulo textual, com o mesmo ícone para a mesma ação em todas as telas. Os ícones SHALL ser decorativos (`aria-hidden="true"`) e SHALL NOT substituir o texto acessível. Os assets SHALL ser servidos localmente, sem CDN.
+Os controles de ação compactos de cards e tabelas SHALL exibir apenas o ícone visivelmente, com o texto da ação em `title` e nome acessível equivalente em `aria-label`. As ações primárias de formulários e chamadas para ação SHALL manter ícone e rótulo textual. Os ícones SHALL ser decorativos (`aria-hidden="true"`) e os assets SHALL ser locais, sem CDN.
 
-#### Scenario: Ações de notas exibem ícone e rótulo
+#### Scenario: Ações de notas exibem apenas o ícone com nome acessível
 
 - **GIVEN** que existem notas ativas
 - **WHEN** o usuário acessa `/notas`
-- **THEN** as ações de ver, editar e excluir de cada card exibem um ícone do Bootstrap Icons
-- **AND** cada ação mantém o rótulo textual visível
+- **THEN** as ações de ver, editar e excluir de cada card exibem somente o ícone do Bootstrap Icons
+- **AND** cada ação possui `title` e `aria-label` com o texto correspondente
 - **AND** os ícones possuem `aria-hidden="true"`
 
-#### Scenario: Ações da lixeira e de categorias usam o mesmo padrão
+#### Scenario: Ações da lixeira e de categorias usam o mesmo padrão compacto
 
 - **GIVEN** que existem notas na lixeira e categorias cadastradas
 - **WHEN** o usuário acessa `/lixeira` e `/categorias`
-- **THEN** restaurar, excluir definitivamente, editar e excluir exibem ícones coerentes com a ação
-- **AND** cada controle mantém texto ou nome acessível
+- **THEN** restaurar, excluir definitivamente, editar e excluir exibem somente o ícone visível
+- **AND** cada controle mantém `title` e `aria-label` com o nome da ação
 - **AND** o mesmo conceito usa o mesmo ícone nas duas telas
 
-#### Scenario: Formulários e chamadas para ação têm ícones
+#### Scenario: Formulários e chamadas para ação mantêm ícone e rótulo
 
 - **GIVEN** que o usuário acessa formulários ou estados vazios
 - **WHEN** a página é renderizada
@@ -141,6 +141,38 @@ Os botões e links de ação SHALL exibir um ícone do Bootstrap Icons ao lado d
 - **WHEN** ele passa o mouse ou foca o controle
 - **THEN** há uma transição visual discreta e o foco permanece claramente visível
 - **AND** com `prefers-reduced-motion` ativo, a animação é reduzida ou removida
+
+### Requirement: Ações dos cards reveladas sob demanda
+
+As ações de cada card de nota ou lixeira SHALL permanecer ocultas visualmente até o hover do card em dispositivos com mouse, o foco por teclado ou o toque/seleção em dispositivos de toque. A revelação SHALL preservar o acesso por teclado e tecnologias assistivas e SHALL NOT deslocar o layout.
+
+#### Scenario: Hover revela as ações no desktop
+
+- **GIVEN** que o usuário usa um dispositivo com mouse
+- **WHEN** ele posiciona o ponteiro sobre um card
+- **THEN** as ações do card ficam visíveis
+- **AND** ao sair do card elas voltam a ficar ocultas
+
+#### Scenario: Teclado revela as ações
+
+- **GIVEN** que o usuário navega apenas com o teclado
+- **WHEN** o foco chega a uma ação do card
+- **THEN** as ações do card ficam visíveis
+- **AND** o foco permanece claramente indicado
+
+#### Scenario: Toque ou seleção revela as ações no mobile
+
+- **GIVEN** que o usuário acessa a listagem em um dispositivo de toque
+- **WHEN** ele toca ou seleciona um card
+- **THEN** as ações daquele card ficam visíveis
+- **AND** ao tocar em outro card ou fora da lista as ações anteriores são ocultadas
+
+#### Scenario: Revelação não desloca o layout
+
+- **GIVEN** que as ações de um card estão ocultas
+- **WHEN** elas são reveladas
+- **THEN** o espaço reservado para as ações é preservado
+- **AND** o conteúdo ao redor não se desloca
 
 ### Requirement: Apresentação de datas no fuso local
 

@@ -6,6 +6,7 @@ using NoteKeeper.Infraestrutura.Comum;
 using NoteKeeper.Infraestrutura.Persistencia;
 using NoteKeeper.Infraestrutura.Persistencia.Semeadura;
 using NoteKeeper.Infraestrutura.Repositorios;
+using NoteKeeper.Web.Infraestrutura;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,15 +39,32 @@ builder.Services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
 builder.Services.AddScoped<ICategoriaServico, CategoriaServico>();
 builder.Services.AddScoped<INotaServico, NotaServico>();
 builder.Services.AddSingleton<IRelogio, RelogioSistema>();
+builder.Services.AddSingleton<IConversorDataHora>(servicos =>
+{
+    var logger = servicos.GetRequiredService<ILogger<ConversorDataHora>>();
+    var fusoHorario = builder.Configuration["FusoHorario"];
+
+    return ConversorDataHora.Criar(fusoHorario, logger);
+});
 
 var app = builder.Build();
 
-// Em produção, erros inesperados são registrados e exibidos em uma página genérica.
-if (!app.Environment.IsDevelopment())
+// Registra erros inesperados com contexto e relança para o tratamento central.
+app.UseMiddleware<RegistradorExcecoesMiddleware>();
+
+if (app.Environment.IsDevelopment())
 {
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    // Em produção, erros inesperados são exibidos em uma página genérica.
     app.UseExceptionHandler("/erro");
     app.UseHsts();
 }
+
+// Recursos inexistentes recebem uma página amigável, preservando o status HTTP.
+app.UseStatusCodePagesWithReExecute("/erro/{0}");
 
 app.UseHttpsRedirection();
 

@@ -170,7 +170,7 @@ public sealed class NotasController : Controller
     /// </summary>
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Detalhes(
-        Guid id,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var nota = await _notaServico.ObterAsync(id, cancellationToken);
@@ -188,7 +188,7 @@ public sealed class NotasController : Controller
     /// </summary>
     [HttpGet("{id:guid}/editar")]
     public async Task<IActionResult> Editar(
-        Guid id,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var nota = await _notaServico.ObterAsync(id, cancellationToken);
@@ -220,7 +220,7 @@ public sealed class NotasController : Controller
     [HttpPost("{id:guid}/editar")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(
-        Guid id,
+        [FromRoute] Guid id,
         NotaFormularioViewModel modelo,
         CancellationToken cancellationToken)
     {
@@ -273,7 +273,7 @@ public sealed class NotasController : Controller
     /// </summary>
     [HttpGet("{id:guid}/excluir")]
     public async Task<IActionResult> Excluir(
-        Guid id,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var nota = await _notaServico.ObterAsync(id, cancellationToken);
@@ -299,7 +299,7 @@ public sealed class NotasController : Controller
     [HttpPost("{id:guid}/excluir")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExcluirConfirmado(
-        Guid id,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var resultado = await _notaServico.MoverParaLixeiraAsync(

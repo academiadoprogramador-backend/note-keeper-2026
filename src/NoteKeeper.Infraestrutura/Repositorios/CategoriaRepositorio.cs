@@ -33,9 +33,17 @@ public sealed class CategoriaRepositorio : ICategoriaRepositorio
     /// <inheritdoc />
     public Task<Categoria?> ObterPorIdAsync(
         Guid id,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool rastrear = true)
     {
-        return _contexto.Categorias.FirstOrDefaultAsync(
+        var consulta = _contexto.Categorias.AsQueryable();
+
+        if (!rastrear)
+        {
+            consulta = consulta.AsNoTracking();
+        }
+
+        return consulta.FirstOrDefaultAsync(
             categoria => categoria.Id == id,
             cancellationToken);
     }

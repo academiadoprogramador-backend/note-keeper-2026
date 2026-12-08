@@ -102,7 +102,7 @@ Cada card de nota segue o visual de post-it:
 - cabeçalho com título e badge de prioridade;
 - corpo com categorias (ou "Sem categorias");
 - rodapé com data de atualização (notas) ou de exclusão (lixeira) e ações;
-- ações de notas: ver, editar e excluir; ações da lixeira: restaurar e excluir definitivamente, com formulário antiforgery no card; todas com ícone + rótulo textual, conforme a decisão 7;
+- ações de notas: ver, editar e excluir; ações da lixeira: restaurar e excluir definitivamente, com formulário antiforgery no card; todas compactas, somente com ícone visível e reveladas sob demanda, conforme as decisões 7 e 8;
 - fundo levemente matizado pela prioridade, sombra suave e borda; sem rotação que prejudique a leitura;
 - classe `nota-card` e modificadores `nota-card--alta`, `nota-card--media` e `nota-card--baixa`, mantendo o badge textual para não depender só da cor.
 
@@ -121,13 +121,22 @@ Vendorar Bootstrap Icons em `src/NoteKeeper.Web/wwwroot/lib/bootstrap-icons/` co
 
 Adicionar `<link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />` ao `_Layout.cshtml`, depois do CSS do Bootstrap. Nenhum ícone é carregado por CDN.
 
-Os controles usam a classe própria `botao-icone` (`d-inline-flex align-items-center gap-1`) com um `<i class="bi bi-...">` marcado como decorativo e o rótulo textual visível:
+Os controles compactos de item — ações dos cards de notas/lixeira e ações da tabela de categorias — exibem somente o ícone visivelmente. O texto da ação fica em `title` (tooltip) e em `aria-label` (nome acessível), pois `title` sozinho não é um nome confiável para tecnologias assistivas:
 
 ```html
-<a class="btn btn-sm btn-outline-primary botao-icone" ...>
+<a class="btn btn-sm btn-outline-primary botao-icone"
+   title="Editar" aria-label="Editar" ...>
     <i class="bi bi-pencil-square" aria-hidden="true"></i>
-    <span>Editar</span>
 </a>
+```
+
+As ações primárias de formulários e chamadas para ação continuam com ícone e rótulo textual visível:
+
+```html
+<button class="btn btn-primary botao-icone" ...>
+    <i class="bi bi-check2" aria-hidden="true"></i>
+    <span>Salvar</span>
+</button>
 ```
 
 Mapeamento inicial:
@@ -148,42 +157,60 @@ Mapeamento inicial:
 
 Regras:
 
-- Todo controle mantém texto visível ou, em caso excepcional de ícone isolado, `aria-label` e `title` com o nome da ação; o padrão é ícone + texto.
+- Controles compactos: apenas `<i>` visível, com `title`, `aria-label` e `aria-hidden="true"` no ícone.
+- Ações primárias: ícone + rótulo textual, sem esconder o texto.
 - O mesmo conceito usa o mesmo ícone em notas, lixeira, categorias, formulários e estados vazios.
 - A transição de hover/foco anima apenas cor, opacidade e deslocamento do ícone, com `prefers-reduced-motion: reduce` desativando a animação; o foco visível do Bootstrap é preservado.
 - A versão vendorada e a licença são registradas no README.
 
-- **Por que:** ícones aceleram a leitura das ações e deixam a interface mais dinâmica sem sacrificar a clareza do texto. O vendor local mantém o funcionamento offline e evita nova dependência de CDN; o mapeamento único reduz inconsistência entre telas.
-- **Alternativas descartadas:** Bootstrap Icons via CDN (quebra o requisito de funcionamento local); SVG inline repetido em cada view (duplicação e manutenção); ícones como única informação (ambiguidade e pior acessibilidade); Font Awesome (dependência adicional desnecessária).
+- **Por que:** ícones aceleram a leitura das ações e deixam a interface mais dinâmica. O padrão compacto reduz o ruído visual dos cards; o `aria-label` garante que o texto continue acessível mesmo sem rótulo visível. O vendor local mantém o funcionamento offline e evita nova dependência de CDN.
+- **Alternativas descartadas:** Bootstrap Icons via CDN (quebra o requisito de funcionamento local); SVG inline repetido em cada view (duplicação e manutenção); ícone compacto sem `aria-label` (ambíguo para leitores de tela); confiar apenas em `title` (não é nome acessível confiável); Font Awesome (dependência adicional desnecessária).
 
-### 8. Padronização de estados vazios e badges
+### 8. Ações dos cards reveladas sob demanda
+
+As ações dos cards de notas e lixeira ficam em um contêiner `nota-card__acoes` com `opacity: 0` e `pointer-events: none` por padrão. O espaço é reservado, então a revelação não desloca o layout e os controles permanecem no DOM, no fluxo de tabulação e acessíveis a leitores de tela.
+
+Regras de revelação:
+
+- `@media (hover: hover) and (pointer: fine)`: `.nota-card:hover .nota-card__acoes` revela as ações no desktop.
+- `.nota-card:focus-within .nota-card__acoes`: revela quando o foco por teclado entra em qualquer ação, sem precisar tornar o card focável.
+- `.nota-card--selecionado .nota-card__acoes`: revela no toque/seleção em dispositivos móveis.
+- `site.js` alterna `nota-card--selecionado` ao tocar no corpo do card, remove a seleção de outros cards, fecha ao tocar fora e ao pressionar `Escape`.
+- Como as ações usam `pointer-events: none` enquanto ocultas, o primeiro toque seleciona o card e o segundo aciona a ação desejada.
+- A transição de opacidade respeita `prefers-reduced-motion: reduce`.
+
+- **Por que:** reduz a poluição visual dos cards e mantém as ações disponíveis sob demanda. A combinação `:focus-within` + tabulação preserva o acesso por teclado, e a classe de seleção cobre o toque sem depender de hover, que não existe no mobile.
+- **Alternativas descartadas:** `display: none` (remove do fluxo de tabulação e da árvore de acessibilidade); ações sempre visíveis (contraria o objetivo de cards mais limpos); revelar apenas no hover (inacessível no mobile e no teclado); tornar o card inteiro um botão (conflito com os links internos).
+
+### 9. Padronização de estados vazios e badges
 
 Criar `EstadoVazioViewModel` e o partial `Views/Shared/_EstadoVazio.cshtml` com título, mensagem e link de ação. Usar o partial nas listagens de notas, categorias e lixeira. Manter as classes `nota-prioridade-alta`, `nota-prioridade-media` e `nota-prioridade-baixa` e os rótulos em português; o texto do badge garante que a prioridade não dependa só da cor.
 
 - **Por que:** reduz divergência entre telas e garante a mesma estrutura acessível em todos os estados vazios. As classes de prioridade já existem e são testadas; não há motivo para alterar cores.
 - **Alternativas descartadas:** manter markup duplicado (já divergiu entre telas); usar apenas `alert` do Bootstrap (não oferece chamada para ação).
 
-### 9. Proteção contra overposting
+### 10. Proteção contra overposting
 
 Adicionar `[BindNever]` à propriedade `Id` de `NotaFormularioViewModel` e `CategoriaFormularioViewModel`; os controllers já definem o identificador a partir da rota. Manter `[BindNever]` em `CategoriasDisponiveis`. Nenhum campo de proprietário ou exclusão é exposto nos ViewModels.
 
 - **Por que:** impede que um `Id` do corpo sobrescreva a rota e documenta a intenção no modelo. Não altera o fluxo atual, pois os controllers já sobrescreviam o valor.
 - **Alternativas descartadas:** confiar apenas na sobrescrita do controller (frágil a refatorações); usar entidades diretamente no model binding (overposting e acoplamento).
 
-### 10. Verificação de consultas sem alteração de modelo
+### 11. Verificação de consultas sem alteração de modelo
 
 Revisar `NotaRepositorio` e `CategoriaRepositorio`: leituras de listagem usam `AsNoTracking`; consultas por id usam rastreamento apenas quando há atualização; `Include` cobre categorias; contagens usam agregação no banco. Confirmar os índices já criados em `CriacaoInicial` (`ExcluidaEm`, `Prioridade`, `TituloNormalizado`, `NotaCategoria.CategoriaId`). Não há alteração de esquema prevista.
 
 - **Por que:** a fase pede verificação, não reescrita. O modelo já foi preparado nas fases 1 a 4; mudanças sem evidência de problema aumentariam o risco.
 - **Alternativas descartadas:** adicionar `AsSplitQuery` ou novos índices sem medição (complexidade sem benefício comprovado).
 
-### 11. Testes
+### 12. Testes
 
 - **Unitários:** `ConversorDataHoraTestes` (UTC → `America/Sao_Paulo`, UTC → UTC, formato e fallback) e `RegistradorExcecoesMiddlewareTestes` (registra método/caminho e relança).
 - **Integração HTTP:** novo `InicioControllerTestes`/`ErrosTestes` para `/erro` com status 500, conteúdo genérico e ausência de stack trace; 404 amigável para nota, categoria e lixeira; `GET /erro/{statusCode}` para 404 e 500.
 - **Acessibilidade e apresentação:** asserts de `lang`, link de salto, `main#conteudo`, `aria-label`, `aria-current`, `role="alert"`, `aria-describedby`, `<caption>` na tabela de categorias, classes de prioridade e partial de estado vazio.
 - **Cards:** asserts de que `/notas` e `/lixeira` não renderizam `<table>`, exibem `grade-notas`/`nota-card`, mantêm título, badge, categorias, data e ações, e que `/categorias` continua em tabela.
-- **Ícones:** asserts do link local de `bootstrap-icons`, das classes `bi bi-*` nos controles de ação, de `aria-hidden="true"` nos ícones, do rótulo textual preservado e da ausência de URL de CDN nas views de notas, lixeira, categorias, formulários e estados vazios.
+- **Ícones:** asserts do link local de `bootstrap-icons`, das classes `bi bi-*` nos controles de ação, de `aria-hidden="true"` nos ícones, de `title` + `aria-label` nas ações compactas, do rótulo textual preservado nas ações primárias e da ausência de URL de CDN.
+- **Revelação das ações:** asserts do contêiner `nota-card__acoes`, das regras `:hover`, `:focus-within` e `nota-card--selecionado` no CSS e do comportamento de seleção/fechamento no `site.js`; verificação manual no desktop e no mobile.
 - **Datas:** teste de integração com `FusoHorario=America/Sao_Paulo` e data UTC conhecida, verificando `09:00` no detalhe e na lixeira.
 - **Formulários:** testes de overposting (campos extras e `Id` no corpo ignorados), resumo de validação com `All`, preservação de dados e um teste por reflexão de que toda action `[HttpPost]` tem `[ValidateAntiForgeryToken]`.
 - **Regressão:** manter os testes das fases 2 a 4; ajustar apenas asserts que dependam do corpo vazio de 404 ou do resumo `ModelOnly`.
@@ -199,7 +226,8 @@ Revisar `NotaRepositorio` e `CategoriaRepositorio`: leituras de listagem usam `A
 - **Cards post-it podem aumentar a altura vertical e a densidade visual** → usar grid adaptável e manter o volume baixo do MVP; a ausência de paginação continua fora de escopo.
 - **Decoração de post-it pode prejudicar a leitura** → usar fundo suave, sombra e borda, sem rotação; o badge textual garante a prioridade e o contraste.
 - **Fonte de ícones adiciona payload e pode causar flash de ícone ausente** → vendorar apenas `woff2`/`woff`, usar o `font-display` da biblioteca e manter os assets locais com versionamento por `asp-append-version`.
-- **Ícone pode ser ambíguo ou virar a única informação** → manter sempre o rótulo textual; ícone isolado só com `aria-label` e `title`, o que deve ser exceção.
+- **Ícone compacto pode ser ambíguo sem texto visível** → usar `title` como tooltip e `aria-label` como nome acessível; ações primárias mantêm texto visível.
+- **Ações ocultas podem dificultar a descoberta ou o acesso** → manter os controles no DOM e no fluxo de tabulação, revelar por `:focus-within`, oferecer seleção por toque e fechar com `Escape` ou toque fora; verificar manualmente no desktop e no mobile.
 - **Versão do Bootstrap Icons pode ficar desatualizada** → fixar a versão vendorada, manter a licença e registrar o processo de atualização no README e no TDD.
 - **Resumo `All` pode duplicar mensagens de campo** → o resumo lista os erros e os campos exibem a mensagem junto; é o comportamento esperado pelo PRD ("acima do formulário e junto ao campo").
 - **Mudanças visuais amplas** → limitar a CSS, atributos e partials; não alterar regras, rotas ou mensagens já acordadas. Os testes existentes de navegação e formulários servem de regressão.
@@ -210,7 +238,7 @@ Revisar `NotaRepositorio` e `CategoriaRepositorio`: leituras de listagem usam `A
 2. Configurar `UseStatusCodePagesWithReExecute("/erro/{0}")`, `UseDeveloperExceptionPage` em desenvolvimento e `RegistradorExcecoesMiddleware`.
 3. Adicionar a sobrecarga `Erro(int statusCode)` em `InicioController` e as views `NaoEncontrado.cshtml` e `Erro.cshtml` revisada.
 4. Atualizar `_Layout.cshtml`, partials de formulário, views de notas e lixeira (cards post-it), tabela de categorias, `site.css` e `site.js` para acessibilidade, responsividade, estados vazios e datas.
-5. Vendorar Bootstrap Icons em `wwwroot/lib/bootstrap-icons`, adicionar o link no layout e aplicar os ícones mapeados aos botões, links e chamadas para ação.
+5. Vendorar Bootstrap Icons em `wwwroot/lib/bootstrap-icons`, adicionar o link no layout, aplicar o padrão compacto (`title` + `aria-label`) nas ações de cards e tabelas e implementar a revelação sob demanda no CSS/JS.
 6. Adicionar `[BindNever]` aos `Id` dos ViewModels e revisar as actions POST.
 7. Escrever os testes unitários e de integração e executar `dotnet build`/`dotnet test`.
 8. Atualizar README, PRD e TDD para refletir rotas de erro, fuso horário configurável, critérios de acessibilidade e a versão/licença dos Bootstrap Icons.

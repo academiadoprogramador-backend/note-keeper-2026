@@ -389,9 +389,21 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
   de criação e edição; confirmação de exclusão em página própria, com bloqueio e
   quantidade de notas quando houver vínculos.
 - **Navegação principal:** Notas, Categorias e Lixeira.
-- **Responsividade:** layout utilizável em desktop e mobile, com tabelas adaptáveis
-  ou cards em telas pequenas.
+- **Listagens de notas e lixeira:** cards estilo post-it em todas as larguras, com
+  título, prioridade, categorias, data e ações; a listagem de categorias permanece
+  em tabela contida em contêiner rolável.
+- **Ícones de ação:** Bootstrap Icons local, com o mesmo ícone para o mesmo
+  conceito e sem CDN. Ações compactas de cards e tabelas mostram apenas o ícone,
+  com `title` e `aria-label`; ações primárias mantêm ícone e texto.
+- **Ações dos cards:** ocultas até o hover (desktop), foco por teclado ou
+  toque/seleção (mobile), sem deslocar o layout e com fechamento ao tocar fora ou
+  pressionar `Escape`.
+- **Responsividade:** layout utilizável em desktop e mobile, com cards em grade no
+  desktop e uma coluna no mobile, sem rolagem horizontal da página.
 - **Prioridade:** badges com cores distintas (Alta, Média e Baixa).
+- **Datas:** exibidas no fuso horário configurado, no formato `dd/MM/yyyy HH:mm`.
+- **Acessibilidade básica:** link para pular a navegação, foco visível, erros
+  associados aos campos e mensagens de feedback anunciadas.
 - **Estado vazio:** texto explicativo e chamada para a ação principal.
 
 ---
@@ -408,6 +420,8 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 | 6 | Bloquear exclusão de categoria com notas vinculadas             | Preserva vínculos e evita perda silenciosa de organização.                 | TD-07         |
 | 7 | Sem autenticação ou multiusuário no MVP                         | Permite validar o domínio antes de investir em identidade e isolamento.    | TD-04         |
 | 8 | Interface e mensagens em português do Brasil                    | Alinha o produto ao público e ao time.                                     | TD-12         |
+| 9 | Notas e lixeira em cards post-it, com ícones de ação locais     | Melhora a leitura, a responsividade e o reconhecimento das ações.          | TD-01         |
+| 10 | Datas exibidas no fuso horário configurado                     | Mantém a experiência consistente com o fuso local do usuário.              | TD-01, TD-09  |
 
 > Os identificadores `TD-xx` referenciam as decisões correspondentes em
 > [tdd.md](tdd.md).

@@ -2,25 +2,36 @@
 
 @{
     ViewData["Title"] = "Categorias";
+
+    var estadoVazio = new EstadoVazioViewModel
+    {
+        Titulo = "Nenhuma categoria cadastrada",
+        Mensagem = "Crie uma categoria para organizar suas notas.",
+        TextoAcao = "Criar primeira categoria",
+        Controlador = "Categorias",
+        Acao = "Criar",
+        Icone = "bi-tags",
+        IconeAcao = "bi-plus-circle"
+    };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Categorias</h1>
-    <a class="btn btn-primary" asp-action="Criar">Nova categoria</a>
+    <a class="btn btn-primary botao-icone" asp-action="Criar">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <span>Nova categoria</span>
+    </a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <div class="text-center border rounded bg-light p-5">
-        <h2 class="h5">Nenhuma categoria cadastrada</h2>
-        <p class="text-muted">Crie uma categoria para organizar suas notas.</p>
-        <a class="btn btn-primary" asp-action="Criar">Criar primeira categoria</a>
-    </div>
+    <partial name="_EstadoVazio" model="estadoVazio" />
 }
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table table-striped align-middle tabela-categorias">
+            <caption class="visually-hidden">Categorias cadastradas</caption>
             <thead>
                 <tr>
                     <th scope="col">Título</th>
@@ -35,12 +46,22 @@ else
                         <td>@categoria.Titulo</td>
                         <td>@categoria.QuantidadeNotasAtivas</td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-outline-secondary"
-                               asp-action="Editar"
-                               asp-route-id="@categoria.Id">Editar</a>
-                            <a class="btn btn-sm btn-outline-danger"
-                               asp-action="Excluir"
-                               asp-route-id="@categoria.Id">Excluir</a>
+                            <div class="d-flex flex-wrap justify-content-end gap-2">
+                                <a class="btn btn-sm btn-outline-secondary botao-icone"
+                                   asp-action="Editar"
+                                   asp-route-id="@categoria.Id"
+                                   title="Editar"
+                                   aria-label="Editar">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                </a>
+                                <a class="btn btn-sm btn-outline-danger botao-icone"
+                                   asp-action="Excluir"
+                                   asp-route-id="@categoria.Id"
+                                   title="Excluir"
+                                   aria-label="Excluir">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                </a>
+                            </div>
                         </td>
                     </tr>
                 }

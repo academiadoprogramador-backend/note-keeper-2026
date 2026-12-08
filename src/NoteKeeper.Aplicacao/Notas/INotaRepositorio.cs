@@ -31,9 +31,13 @@ public interface INotaRepositorio
     /// <param name="incluirExcluidas">
     /// Quando verdadeiro, também retorna notas que estão na lixeira.
     /// </param>
+    /// <param name="rastrear">
+    /// Quando falso, usa consulta sem rastreamento para leituras.
+    /// </param>
     Task<Nota?> ObterPorIdAsync(
         Guid id,
         bool incluirExcluidas = false,
+        bool rastrear = true,
         CancellationToken cancellationToken = default);
 
     /// <summary>

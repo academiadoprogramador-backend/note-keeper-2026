@@ -2,11 +2,29 @@
 
 @{
     ViewData["Title"] = "Notas";
+
+    var estadoVazio = new EstadoVazioViewModel
+    {
+        Titulo = Model.TemFiltros
+            ? "Nenhuma nota encontrada com os filtros"
+            : "Nenhuma nota cadastrada",
+        Mensagem = Model.TemFiltros
+            ? "Ajuste os filtros ou crie uma nova nota."
+            : "Crie uma nota para começar a organizar suas anotações.",
+        TextoAcao = "Criar nota",
+        Controlador = "Notas",
+        Acao = "Criar",
+        Icone = "bi-journal-text",
+        IconeAcao = "bi-plus-circle"
+    };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Notas</h1>
-    <a class="btn btn-primary" asp-action="Criar">Nova nota</a>
+    <a class="btn btn-primary botao-icone" asp-action="Criar">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <span>Nova nota</span>
+    </a>
 </div>
 
 <form asp-action="Index" method="get" class="card card-body mb-4">
@@ -37,9 +55,15 @@
                 }
             </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-outline-primary">Filtrar</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Limpar</a>
+        <div class="col-md-3 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-outline-primary botao-icone">
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+                <span>Filtrar</span>
+            </button>
+            <a class="btn btn-outline-secondary botao-icone" asp-action="Index">
+                <i class="bi bi-x-circle" aria-hidden="true"></i>
+                <span>Limpar</span>
+            </a>
         </div>
     </div>
 </form>
@@ -53,68 +77,63 @@
 
 @if (Model.Notas.Count == 0)
 {
-    <div class="text-center border rounded bg-light p-5">
-        <h2 class="h5">
-            @(Model.TemFiltros
-                ? "Nenhuma nota encontrada com os filtros"
-                : "Nenhuma nota cadastrada")
-        </h2>
-        <p class="text-muted">
-            @(Model.TemFiltros
-                ? "Ajuste os filtros ou crie uma nova nota."
-                : "Crie uma nota para começar a organizar suas anotações.")
-        </p>
-        <a class="btn btn-primary" asp-action="Criar">Criar nota</a>
-    </div>
+    <partial name="_EstadoVazio" model="estadoVazio" />
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Título</th>
-                    <th scope="col">Prioridade</th>
-                    <th scope="col">Categorias</th>
-                    <th scope="col">Atualizada em</th>
-                    <th scope="col" class="text-end">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var nota in Model.Notas)
-                {
-                    <tr>
-                        <td>@nota.Titulo</td>
-                        <td>
-                            <span class="badge @PrioridadeNotaExibicao.ObterClasseCss(nota.Prioridade)">
-                                @PrioridadeNotaExibicao.ObterNome(nota.Prioridade)
-                            </span>
-                        </td>
-                        <td>
-                            @if (nota.Categorias.Count == 0)
-                            {
-                                <span class="text-muted">Sem categorias</span>
-                            }
-                            else
-                            {
-                                @string.Join(", ", nota.Categorias)
-                            }
-                        </td>
-                        <td>@nota.AtualizadaEm.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-secondary"
+    <ul class="grade-notas list-unstyled" aria-label="Notas ativas">
+        @foreach (var nota in Model.Notas)
+        {
+            <li>
+                <article class="nota-card @PrioridadeNotaExibicao.ObterClasseCard(nota.Prioridade)">
+                    <div class="nota-card__cabecalho">
+                        <h2 class="h6 nota-card__titulo">@nota.Titulo</h2>
+                        <span class="badge @PrioridadeNotaExibicao.ObterClasseCss(nota.Prioridade)">
+                            @PrioridadeNotaExibicao.ObterNome(nota.Prioridade)
+                        </span>
+                    </div>
+
+                    <p class="nota-card__categorias mb-0">
+                        @if (nota.Categorias.Count == 0)
+                        {
+                            <span class="text-muted">Sem categorias</span>
+                        }
+                        else
+                        {
+                            @string.Join(", ", nota.Categorias)
+                        }
+                    </p>
+
+                    <div class="nota-card__rodape">
+                        <span class="text-muted small">
+                            Atualizada em @ConversorDataHora.Exibir(nota.AtualizadaEm)
+                        </span>
+                        <div class="d-flex flex-wrap gap-2 nota-card__acoes">
+                            <a class="btn btn-sm btn-outline-secondary botao-icone"
                                asp-action="Detalhes"
-                               asp-route-id="@nota.Id">Ver</a>
-                            <a class="btn btn-sm btn-outline-primary"
+                               asp-route-id="@nota.Id"
+                               title="Ver"
+                               aria-label="Ver">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-primary botao-icone"
                                asp-action="Editar"
-                               asp-route-id="@nota.Id">Editar</a>
-                            <a class="btn btn-sm btn-outline-danger"
+                               asp-route-id="@nota.Id"
+                               title="Editar"
+                               aria-label="Editar">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger botao-icone"
                                asp-action="Excluir"
-                               asp-route-id="@nota.Id">Excluir</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                               asp-route-id="@nota.Id"
+                               title="Excluir"
+                               aria-label="Excluir">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </li>
+        }
+    </ul>
 }

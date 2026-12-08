@@ -21,12 +21,17 @@
     <title>@ViewData["Title"] - NoteKeeper</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/NoteKeeper.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="visually-hidden-focusable pular-conteudo" href="#conteudo">
+        Pular para o conteúdo
+    </a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3"
+             aria-label="Navegação principal">
             <div class="container">
                 <a class="navbar-brand" asp-controller="Inicio" asp-action="Index">NoteKeeper</a>
                 <button class="navbar-toggler"
@@ -67,19 +72,23 @@
     <div class="container">
         @if (TempData["Sucesso"] is string mensagemSucesso)
         {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <div class="alert alert-success alert-dismissible fade show"
+                 role="status"
+                 aria-live="polite">
                 @mensagemSucesso
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
         }
         @if (TempData["Erro"] is string mensagemErro)
         {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show"
+                 role="alert"
+                 aria-live="assertive">
                 @mensagemErro
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
         }
-        <main role="main" class="pb-3">
+        <main role="main" id="conteudo" tabindex="-1" class="pb-3">
             @RenderBody()
         </main>
     </div>

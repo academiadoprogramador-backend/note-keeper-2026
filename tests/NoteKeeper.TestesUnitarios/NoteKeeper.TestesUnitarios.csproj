@@ -5,8 +5,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\NoteKeeper.Aplicacao\NoteKeeper.Aplicacao.csproj" />
     <ProjectReference Include="..\..\src\NoteKeeper.Dominio\NoteKeeper.Dominio.csproj" />
+    <ProjectReference Include="..\..\src\NoteKeeper.Web\NoteKeeper.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -64,6 +64,7 @@ internal sealed class NotaRepositorioFake : INotaRepositorio
     public Task<Nota?> ObterPorIdAsync(
         Guid id,
         bool incluirExcluidas = false,
+        bool rastrear = true,
         CancellationToken cancellationToken = default)
     {
         var nota = Notas.FirstOrDefault(nota =>

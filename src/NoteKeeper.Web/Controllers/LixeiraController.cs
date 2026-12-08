@@ -43,7 +43,7 @@ public sealed class LixeiraController : Controller
     [HttpPost("{id:guid}/restaurar")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Restaurar(
-        Guid id,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var resultado = await _notaServico.RestaurarAsync(id, cancellationToken);
@@ -70,7 +70,7 @@ public sealed class LixeiraController : Controller
     /// </summary>
     [HttpGet("{id:guid}/excluir-definitivamente")]
     public async Task<IActionResult> ExcluirDefinitivamente(
-        Guid id,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var nota = await _notaServico.ObterNaLixeiraAsync(id, cancellationToken);
@@ -89,7 +89,7 @@ public sealed class LixeiraController : Controller
     [HttpPost("{id:guid}/excluir-definitivamente")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExcluirDefinitivamenteConfirmado(
-        Guid id,
+        [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var resultado = await _notaServico.ExcluirDefinitivamenteAsync(

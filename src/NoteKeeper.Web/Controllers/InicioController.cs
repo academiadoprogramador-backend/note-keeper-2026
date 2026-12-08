@@ -25,4 +25,20 @@ public sealed class InicioController : Controller
 
         return View();
     }
+
+    /// <summary>
+    /// Exibe a página amigável correspondente ao status HTTP informado.
+    /// </summary>
+    [Route("erro/{statusCode:int}")]
+    public IActionResult Erro(int statusCode)
+    {
+        Response.StatusCode = statusCode;
+
+        if (statusCode == StatusCodes.Status404NotFound)
+        {
+            return View("NaoEncontrado");
+        }
+
+        return View("Erro");
+    }
 }

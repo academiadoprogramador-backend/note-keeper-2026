@@ -1,14 +1,20 @@
 @model NotaFormularioViewModel
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div asp-validation-summary="All"
+     class="text-danger validation-summary"
+     role="alert"
+     aria-live="assertive"></div>
 
 <div class="mb-3">
     <label asp-for="Titulo" class="form-label"></label>
     <input asp-for="Titulo"
            class="form-control"
            maxlength="@NotaFormularioViewModel.TamanhoMaximoTitulo"
-           autocomplete="off" />
-    <span asp-validation-for="Titulo" class="text-danger"></span>
+           autocomplete="off"
+           aria-describedby="Titulo-erro" />
+    <span id="Titulo-erro"
+          asp-validation-for="Titulo"
+          class="text-danger"></span>
 </div>
 
 <div class="mb-3">
@@ -16,13 +22,18 @@
     <textarea asp-for="Descricao"
               class="form-control"
               rows="4"
-              maxlength="@NotaFormularioViewModel.TamanhoMaximoDescricao"></textarea>
-    <span asp-validation-for="Descricao" class="text-danger"></span>
+              maxlength="@NotaFormularioViewModel.TamanhoMaximoDescricao"
+              aria-describedby="Descricao-erro"></textarea>
+    <span id="Descricao-erro"
+          asp-validation-for="Descricao"
+          class="text-danger"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="Prioridade" class="form-label"></label>
-    <select asp-for="Prioridade" class="form-select">
+    <select asp-for="Prioridade"
+            class="form-select"
+            aria-describedby="Prioridade-erro">
         <option value="">Selecione uma prioridade</option>
         @foreach (var prioridade in PrioridadeNotaExibicao.Todas)
         {
@@ -31,11 +42,13 @@
             </option>
         }
     </select>
-    <span asp-validation-for="Prioridade" class="text-danger"></span>
+    <span id="Prioridade-erro"
+          asp-validation-for="Prioridade"
+          class="text-danger"></span>
 </div>
 
-<div class="mb-3">
-    <span class="form-label d-block">Categorias</span>
+<fieldset class="mb-3" aria-describedby="CategoriasSelecionadas-erro">
+    <legend class="form-label fs-6">Categorias</legend>
 
     @if (Model.CategoriasDisponiveis.Count == 0)
     {
@@ -63,5 +76,7 @@
         }
     }
 
-    <span asp-validation-for="CategoriasSelecionadas" class="text-danger"></span>
-</div>
+    <span id="CategoriasSelecionadas-erro"
+          asp-validation-for="CategoriasSelecionadas"
+          class="text-danger"></span>
+</fieldset>

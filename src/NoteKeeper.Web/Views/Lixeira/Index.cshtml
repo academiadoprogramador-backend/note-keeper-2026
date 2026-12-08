@@ -2,78 +2,85 @@
 
 @{
     ViewData["Title"] = "Lixeira";
+
+    var estadoVazio = new EstadoVazioViewModel
+    {
+        Titulo = "Nenhuma nota na lixeira",
+        Mensagem = "As notas excluídas aparecem aqui e podem ser restauradas ou excluídas definitivamente.",
+        TextoAcao = "Ir para notas",
+        Controlador = "Notas",
+        Acao = "Index",
+        Icone = "bi-trash",
+        IconeAcao = "bi-arrow-left"
+    };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Lixeira</h1>
-    <a class="btn btn-outline-secondary"
+    <a class="btn btn-outline-secondary botao-icone"
        asp-controller="Notas"
-       asp-action="Index">Voltar para notas</a>
+       asp-action="Index">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Voltar para notas</span>
+    </a>
 </div>
 
 @if (Model.Notas.Count == 0)
 {
-    <div class="text-center border rounded bg-light p-5">
-        <h2 class="h5">Nenhuma nota na lixeira</h2>
-        <p class="text-muted">
-            As notas excluídas aparecem aqui e podem ser restauradas ou
-            excluídas definitivamente.
-        </p>
-        <a class="btn btn-primary"
-           asp-controller="Notas"
-           asp-action="Index">Ir para notas</a>
-    </div>
+    <partial name="_EstadoVazio" model="estadoVazio" />
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Título</th>
-                    <th scope="col">Prioridade</th>
-                    <th scope="col">Categorias</th>
-                    <th scope="col">Excluída em</th>
-                    <th scope="col" class="text-end">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var nota in Model.Notas)
-                {
-                    <tr>
-                        <td>@nota.Titulo</td>
-                        <td>
-                            <span class="badge @PrioridadeNotaExibicao.ObterClasseCss(nota.Prioridade)">
-                                @PrioridadeNotaExibicao.ObterNome(nota.Prioridade)
-                            </span>
-                        </td>
-                        <td>
-                            @if (nota.Categorias.Count == 0)
-                            {
-                                <span class="text-muted">Sem categorias</span>
-                            }
-                            else
-                            {
-                                @string.Join(", ", nota.Categorias)
-                            }
-                        </td>
-                        <td>@nota.ExcluidaEm.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td class="text-end">
+    <ul class="grade-notas list-unstyled" aria-label="Notas na lixeira">
+        @foreach (var nota in Model.Notas)
+        {
+            <li>
+                <article class="nota-card @PrioridadeNotaExibicao.ObterClasseCard(nota.Prioridade)">
+                    <div class="nota-card__cabecalho">
+                        <h2 class="h6 nota-card__titulo">@nota.Titulo</h2>
+                        <span class="badge @PrioridadeNotaExibicao.ObterClasseCss(nota.Prioridade)">
+                            @PrioridadeNotaExibicao.ObterNome(nota.Prioridade)
+                        </span>
+                    </div>
+
+                    <p class="nota-card__categorias mb-0">
+                        @if (nota.Categorias.Count == 0)
+                        {
+                            <span class="text-muted">Sem categorias</span>
+                        }
+                        else
+                        {
+                            @string.Join(", ", nota.Categorias)
+                        }
+                    </p>
+
+                    <div class="nota-card__rodape">
+                        <span class="text-muted small">
+                            Excluída em @ConversorDataHora.Exibir(nota.ExcluidaEm)
+                        </span>
+                        <div class="d-flex flex-wrap gap-2 nota-card__acoes">
                             <form asp-action="Restaurar"
                                   asp-route-id="@nota.Id"
                                   method="post"
                                   class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-primary">
-                                    Restaurar
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-primary botao-icone"
+                                        title="Restaurar"
+                                        aria-label="Restaurar">
+                                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                                 </button>
                             </form>
-                            <a class="btn btn-sm btn-outline-danger"
+                            <a class="btn btn-sm btn-outline-danger botao-icone"
                                asp-action="ExcluirDefinitivamente"
-                               asp-route-id="@nota.Id">Excluir definitivamente</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                               asp-route-id="@nota.Id"
+                               title="Excluir definitivamente"
+                               aria-label="Excluir definitivamente">
+                                <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </li>
+        }
+    </ul>
 }
