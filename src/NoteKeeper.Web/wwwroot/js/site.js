@@ -48,3 +48,57 @@ document.addEventListener("keydown", function (event) {
         card.classList.remove("nota-card--selecionado");
     });
 });
+
+// Alternância de tema. O tema inicial é aplicado no <head> para evitar flash;
+// aqui conectamos o controle e mantemos ícone, rótulo e estado acessível
+// sincronizados com o tema ativo.
+document.addEventListener("DOMContentLoaded", function () {
+    var botaoTema = document.getElementById("alternar-tema");
+
+    if (!botaoTema || !window.notekeeperTema) {
+        return;
+    }
+
+    function temaAtual() {
+        return window.notekeeperTema.obter();
+    }
+
+    function atualizarControleTema() {
+        var escuro = temaAtual() === "dark";
+        var icone = botaoTema.querySelector(".bi");
+        var rotulo = escuro ? "Ativar tema claro" : "Ativar tema escuro";
+
+        botaoTema.setAttribute("aria-label", rotulo);
+        botaoTema.setAttribute("title", rotulo);
+        botaoTema.setAttribute("aria-pressed", escuro ? "true" : "false");
+
+        if (icone) {
+            icone.classList.toggle("bi-sun", escuro);
+            icone.classList.toggle("bi-moon-stars", !escuro);
+        }
+    }
+
+    botaoTema.addEventListener("click", function () {
+        window.notekeeperTema.definir(
+            temaAtual() === "dark" ? "light" : "dark");
+        atualizarControleTema();
+    });
+
+    if (window.matchMedia) {
+        var consultaTema = window.matchMedia("(prefers-color-scheme: dark)");
+        var acompanharTemaDoSistema = function () {
+            if (!window.notekeeperTema.temPreferenciaSalva()) {
+                atualizarControleTema();
+            }
+        };
+
+        if (consultaTema.addEventListener) {
+            consultaTema.addEventListener("change", acompanharTemaDoSistema);
+        } else if (consultaTema.addListener) {
+            consultaTema.addListener(acompanharTemaDoSistema);
+        }
+    }
+
+    atualizarControleTema();
+    botaoTema.hidden = false;
+});

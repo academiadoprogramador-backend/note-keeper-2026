@@ -398,6 +398,11 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 - **Ações dos cards:** ocultas até o hover (desktop), foco por teclado ou
   toque/seleção (mobile), sem deslocar o layout e com fechamento ao tocar fora ou
   pressionar `Escape`.
+- **Tema claro/escuro:** controle no navbar com ícone e nome acessível; a escolha
+  fica salva no navegador, a primeira visita segue a preferência do sistema e o
+  tema é aplicado antes do conteúdo, sem flash.
+- **Contraste e identidade:** texto, links, bordas, foco e badges mantêm contraste
+  nos dois temas, preservando os cards post-it e a paleta de prioridades.
 - **Responsividade:** layout utilizável em desktop e mobile, com cards em grade no
   desktop e uma coluna no mobile, sem rolagem horizontal da página.
 - **Prioridade:** badges com cores distintas (Alta, Média e Baixa).

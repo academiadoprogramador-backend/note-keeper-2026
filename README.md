@@ -4,10 +4,11 @@ Aplicação web de anotações pessoais com título, descrição, prioridade e c
 O MVP é uma aplicação **ASP.NET Core MVC com Razor Views**, renderizada no servidor,
 sem API pública e com um único usuário implícito.
 
-> **Status:** Fase 5 (Qualidade e experiência) concluída. O ciclo de vida das notas
-> está completo, com páginas amigáveis de 404 e erro, cards post-it para notas e
-> lixeira, ícones de ação locais, datas no fuso configurado, acessibilidade básica
-> e auditoria de formulários e consultas.
+> **Status:** Alternância de tema claro/escuro concluída, sobre a Fase 5 (Qualidade
+> e experiência). O ciclo de vida das notas está completo, com páginas amigáveis de
+> 404 e erro, cards post-it para notas e lixeira, ícones de ação locais, tema
+> claro/escuro, datas no fuso configurado, acessibilidade básica e auditoria de
+> formulários e consultas.
 
 ## Stack
 
@@ -157,6 +158,12 @@ Rotas disponíveis:
   primárias mantêm ícone e rótulo textual. Os assets são locais, sem CDN.
 - As ações dos cards aparecem no hover (desktop), no foco por teclado e no
   toque/seleção (mobile), com fechamento ao tocar fora ou pressionar `Escape`.
+- A interface alterna entre tema claro e escuro pelo controle no navbar; a escolha
+  fica salva no navegador e, na primeira visita, segue a preferência do sistema.
+- O tema é aplicado no `<head>` antes do conteúdo, sem flash, e as cores usam
+  variáveis do Bootstrap; sem JavaScript, a página segue o tema do sistema.
+- Cards, badges, foco e links mantêm contraste nos dois temas, preservando a
+  identidade post-it e a paleta de prioridades.
 - O layout oferece link para pular a navegação, `main` focável, navegação com
   `aria-current`, mensagens de feedback anunciadas e foco visível.
 - Formulários exibem resumo de validação acima dos campos, erros associados por
@@ -179,8 +186,8 @@ de notas, lixeira e categorias (listagem, detalhe, formulários, filtros, ordena
 exclusão lógica, restauração, exclusão definitiva, confirmação de ações destrutivas,
 validação, conflito, 404 amigável, página de erro 500, antiforgery, overposting,
 cards post-it, ícones locais, ações compactas, revelação sob demanda,
-acessibilidade, conversão de datas, navegação e contagens). O GitHub Actions
-disponibiliza Docker para a suíte.
+alternância de tema, acessibilidade, conversão de datas, navegação e contagens). O
+GitHub Actions disponibiliza Docker para a suíte.
 
 É necessário ter Docker em execução para rodar os testes de integração.
 

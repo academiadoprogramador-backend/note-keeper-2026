@@ -437,7 +437,7 @@ Ativa   --ExcluirDefinitivamente--> Recusado
 - Páginas 404 amigáveis e página `/erro` genérica, sem detalhes internos.
 - Registro estruturado de erros inesperados.
 - Cards post-it, ações compactas com ícones locais, revelação sob demanda,
-  acessibilidade básica e datas no fuso configurado.
+  alternância de tema claro/escuro, acessibilidade básica e datas no fuso configurado.
 - Overposting, antiforgery em todas as actions POST e preservação de formulários inválidos.
 
 ### 9.3 Convenções de teste
@@ -581,6 +581,17 @@ public sealed class Nota
 - As ações dos cards são reveladas no hover (desktop), `:focus-within` (teclado)
   e toque/seleção (mobile), sem deslocar o layout; `site.js` fecha a seleção ao
   tocar fora ou pressionar `Escape`.
+- O tema é controlado por `data-bs-theme` no `<html>`, aplicado por um script
+  síncrono no `<head>` que lê `localStorage` e, sem preferência salva, usa
+  `prefers-color-scheme`. O controle no navbar é revelado por `site.js` e mantém
+  `aria-label`/`aria-pressed` sincronizados com o tema ativo.
+- Cores de superfícies, bordas, foco e cards usam variáveis de tema
+  (`--nota-card-*` e `--bs-*`); o tema escuro preserva a identidade post-it e a
+  paleta de prioridades com contraste equivalente.
+- Contrastes medidos (claro/escuro): texto do corpo 15,43:1/11,85:1; texto
+  secundário no card 8,03:1/8,36:1; links 4,50:1/6,39:1; badges Alta e Baixa
+  4,53:1 e Média 9,46:1; foco 4,50:1/3,43:1. Todos acima do mínimo adotado
+  (4,5:1 para texto e 3:1 para foco/controles).
 - O layout oferece link de salto, `main` focável, `aria-current`, mensagens de
   feedback anunciadas e erros de formulário associados por `aria-describedby`.
 - Datas são exibidas por `IConversorDataHora`, nunca por `ToString` direto do UTC.
@@ -834,6 +845,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - [ ] Formulários inválidos preservam os dados e exibem erros por campo.
 - [ ] O layout é utilizável em desktop e mobile.
 - [ ] Notas e lixeira usam cards post-it, categorias permanece em tabela rolável, os ícones são locais e as ações compactas são reveladas sob demanda.
+- [ ] A interface alterna entre tema claro e escuro, respeita a preferência inicial/salva e mantém contraste nos dois temas.
 - [ ] Datas são exibidas no fuso configurado.
 - [ ] Labels, foco e mensagens atendem ao básico de acessibilidade.
 - [ ] Nenhum conteúdo do usuário é renderizado com `Html.Raw`.

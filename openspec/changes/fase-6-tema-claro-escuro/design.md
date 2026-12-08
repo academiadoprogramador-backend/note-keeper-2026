@@ -41,6 +41,8 @@ Um script inline mínimo, no `<head>` antes dos estilos e do conteúdo, lê a pr
 
 Quando não existe preferência salva, o script acompanha mudanças do sistema via `matchMedia('(prefers-color-scheme: dark)')`; ao alternar manualmente, grava a escolha e deixa de seguir o sistema.
 
+Para o funcionamento sem JavaScript, `site.css` inclui um bloco `@media (prefers-color-scheme: dark)` sob `:root:not([data-bs-theme])` com as variáveis escuras do Bootstrap e dos cards. Sem o atributo definido pelo script, a interface segue o sistema em vez de forçar o tema claro.
+
 - **Por que:** um script adiado (`defer`) ou no fim do `<body>` permitiria exibir o tema claro antes de aplicar o escuro. O script inline elimina o flash e mantém a decisão no cliente.
 - **Alternativas descartadas:** cookie + renderização no servidor (adiciona estado por requisição, caching e complexidade sem ganho para um app local); script externo com `defer` (flash); aplicar tema só no `DOMContentLoaded` (flash).
 

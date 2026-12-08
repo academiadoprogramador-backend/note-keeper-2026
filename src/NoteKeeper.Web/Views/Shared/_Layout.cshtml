@@ -18,6 +18,68 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var chaveTema = "notekeeper-tema";
+            var temaSalvo = null;
+
+            try {
+                temaSalvo = window.localStorage.getItem(chaveTema);
+            } catch (erro) {
+                temaSalvo = null;
+            }
+
+            var prefereEscuro = window.matchMedia
+                ? window.matchMedia("(prefers-color-scheme: dark)").matches
+                : false;
+            var tema = temaSalvo === "light" || temaSalvo === "dark"
+                ? temaSalvo
+                : (prefereEscuro ? "dark" : "light");
+
+            document.documentElement.setAttribute("data-bs-theme", tema);
+
+            window.notekeeperTema = {
+                obter: function () {
+                    var atual = document.documentElement.getAttribute("data-bs-theme");
+                    return atual === "dark" ? "dark" : "light";
+                },
+                definir: function (novoTema) {
+                    document.documentElement.setAttribute("data-bs-theme", novoTema);
+
+                    try {
+                        window.localStorage.setItem(chaveTema, novoTema);
+                    } catch (erro) {
+                        // Sem armazenamento: mantém o tema apenas nesta sessão.
+                    }
+                },
+                temPreferenciaSalva: function () {
+                    try {
+                        var salvo = window.localStorage.getItem(chaveTema);
+                        return salvo === "light" || salvo === "dark";
+                    } catch (erro) {
+                        return false;
+                    }
+                }
+            };
+
+            if (window.matchMedia && !window.notekeeperTema.temPreferenciaSalva()) {
+                var consulta = window.matchMedia("(prefers-color-scheme: dark)");
+                var acompanharSistema = function (evento) {
+                    if (!window.notekeeperTema.temPreferenciaSalva()) {
+                        document.documentElement.setAttribute(
+                            "data-bs-theme",
+                            evento.matches ? "dark" : "light");
+                    }
+                };
+
+                if (consulta.addEventListener) {
+                    consulta.addEventListener("change", acompanharSistema);
+                } else if (consulta.addListener) {
+                    consulta.addListener(acompanharSistema);
+                }
+            }
+        })();
+    </script>
     <title>@ViewData["Title"] - NoteKeeper</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -30,7 +92,7 @@
         Pular para o conteúdo
     </a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3"
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3 bg-body"
              aria-label="Navegação principal">
             <div class="container">
                 <a class="navbar-brand" asp-controller="Inicio" asp-action="Index">NoteKeeper</a>
@@ -66,6 +128,15 @@
                         </li>
                     </ul>
                 </div>
+                <button type="button"
+                        class="btn btn-outline-secondary btn-sm botao-icone ms-2"
+                        id="alternar-tema"
+                        hidden
+                        aria-label="Ativar tema escuro"
+                        aria-pressed="false"
+                        title="Ativar tema escuro">
+                    <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                </button>
             </div>
         </nav>
     </header>
