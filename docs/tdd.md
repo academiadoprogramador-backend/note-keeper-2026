@@ -684,7 +684,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 | 5    | Qualidade e experiência | Erros, segurança, acessibilidade e acabamento de interface        | 4          | —                  | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
 | 5.1  | Tema claro/escuro (incremento) | Alternância de tema, contraste e identidade visual         | 5          | —                  | Concluída | `2026-12-08-fase-5-tema-claro-escuro` |
 | 5.2  | Navegação lateral e filtros (incremento) | Barra lateral, offcanvas e filtros de notas contextuais | 5          | —                  | Concluída | `2026-12-08-fase-5-sidebar-navegacao-filtros` |
-| 5.3  | Design Material 3 (incremento) | Tokens MD3, Roboto/Material Symbols locais e componentes MD3 | 5 | — | Concluída | `fase-5-material-design-3` (arquivo pendente) |
+| 5.3  | Design Material 3 (incremento) | Tokens MD3, Roboto/Material Symbols locais e componentes MD3 | 5 | — | Concluída | `2026-12-08-fase-5-material-design-3` |
 | 6    | Operação e entrega      | Suíte completa, CI, deploy, documentação e prontidão de entrega   | 5          | —                  | Pendente  | — |
 
 ### 12.3 Marcos e rastreabilidade
@@ -709,6 +709,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 | `2026-12-08-fase-5-qualidade-experiencia` | 5 | Erros, acessibilidade, cards, ícones e datas. |
 | `2026-12-08-fase-5-tema-claro-escuro` | 5.1 | Incremento de tema da Fase 5. |
 | `2026-12-08-fase-5-sidebar-navegacao-filtros` | 5.2 | Barra lateral de navegação, offcanvas e filtros contextuais de notas. |
+| `2026-12-08-fase-5-material-design-3` | 5.3 | Design Material 3, paleta fria, categorias e prioridades na sidebar. |
 
 ### 12.4 Fase 0 — Fundação
 
@@ -950,7 +951,7 @@ experiência visual do Google Keep, sem trocar Bootstrap, Razor ou os fluxos.
   secundário 8,98:1/10,89:1; `on-primary` 6,45:1/7,70:1; contornos
   4,27:1/5,91:1; foco 6,15:1/10,86:1; chips 10,48–13,24:1/7,72–8,62:1.
 
-**Registro:** change `fase-5-material-design-3` (implementação concluída; arquivamento pendente).
+**Registro:** change arquivada `2026-12-08-fase-5-material-design-3`.
 
 ### 12.10 Fase 6 — Operação e entrega
 

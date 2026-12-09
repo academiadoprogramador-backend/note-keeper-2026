@@ -477,7 +477,7 @@ critérios de saída detalhados estão no documento técnico.
 | 5    | Qualidade e experiência | Interface validada, erros tratados e uso em desktop e mobile      | M5    | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
 | 5.1  | Tema claro/escuro (incremento) | Alternar tema preservando identidade visual e contraste    | M5    | Concluída | `2026-12-08-fase-5-tema-claro-escuro` |
 | 5.2  | Navegação lateral e filtros (incremento) | Navegar pela barra lateral e filtrar notas no mesmo lugar | M5    | Concluída | `2026-12-08-fase-5-sidebar-navegacao-filtros` |
-| 5.3  | Design Material 3 (incremento) | Alinhar a interface ao MD3 e aproximar a experiência do Google Keep | M5 | Concluída | `fase-5-material-design-3` (arquivo pendente) |
+| 5.3  | Design Material 3 (incremento) | Alinhar a interface ao MD3 e aproximar a experiência do Google Keep | M5 | Concluída | `2026-12-08-fase-5-material-design-3` |
 | 6    | Operação e entrega      | MVP testado, documentado e pronto para demonstração               | M6    | Pendente  | — |
 
 > O tema claro/escuro, a navegação lateral e o design Material 3 são os

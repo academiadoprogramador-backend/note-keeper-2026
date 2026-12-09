@@ -67,41 +67,47 @@ O sistema SHALL exibir em `GET /notas` somente notas com `ExcluidaEm` nulo, orde
 
 ### Requirement: Filtros combináveis de notas
 
-O sistema SHALL aceitar os parâmetros `categoriaId` e `prioridade` em `GET /notas` e SHALL aplicá-los de forma combinável. Os controles de filtro SHALL ser exibidos na barra lateral da listagem de notas, com os valores selecionados preservados após a consulta, e SHALL NOT ocupar um card acima da listagem. Um valor inválido de filtro SHALL ser ignorado, exibir uma mensagem amigável e manter a listagem funcional com os filtros válidos restantes, sem erro 500.
+O sistema SHALL aceitar `categoriaId` e `prioridade` em `GET /notas` e SHALL
+aplicá-los de forma combinável. Categoria e prioridade SHALL ser escolhidas por
+links na barra lateral, com a prioridade destacada por cor, e os valores SHALL
+ser preservados. SHALL NOT haver selects nem botão Filtrar; SHALL haver uma ação
+para limpar os filtros. Filtro inválido SHALL ser ignorado com mensagem
+amigável, sem erro 500.
 
 #### Scenario: Filtro por categoria
 
 - **GIVEN** que existem notas ativas vinculadas às categorias "Trabalho" e "Pessoal"
-- **WHEN** o usuário acessa `GET /notas?categoriaId={idDeTrabalho}`
+- **WHEN** o usuário aciona o link "Trabalho" na barra lateral
 - **THEN** a tela lista apenas as notas ativas vinculadas a "Trabalho"
-- **AND** o filtro de categoria permanece selecionado na barra lateral
+- **AND** o link da categoria permanece indicado como ativo na barra lateral
 
 #### Scenario: Filtro por prioridade
 
 - **GIVEN** que existem notas ativas de prioridade Alta e Baixa
-- **WHEN** o usuário acessa `GET /notas?prioridade=Alta`
+- **WHEN** o usuário aciona o link "Alta" na barra lateral
 - **THEN** a tela lista apenas as notas ativas de prioridade Alta
-- **AND** o filtro de prioridade permanece selecionado na barra lateral
+- **AND** o link de prioridade permanece destacado com a cor da prioridade
 
 #### Scenario: Filtros combinados
 
 - **GIVEN** que existem notas ativas vinculadas à categoria "Trabalho" com prioridades Alta e Baixa
-- **WHEN** o usuário acessa `GET /notas?categoriaId={idDeTrabalho}&prioridade=Alta`
+- **WHEN** o usuário aciona a categoria "Trabalho" com a prioridade Alta selecionada
 - **THEN** a tela lista apenas as notas de prioridade Alta vinculadas a "Trabalho"
-- **AND** os dois filtros permanecem selecionados na barra lateral
+- **AND** a categoria e a prioridade permanecem indicadas na barra lateral
 
 #### Scenario: Controles de filtro ficam na barra lateral
 
 - **GIVEN** que o usuário acessa `GET /notas`
 - **WHEN** a página é renderizada
-- **THEN** os controles de categoria, prioridade, filtrar e limpar são exibidos dentro da barra lateral
+- **THEN** a lista de categorias, a lista de prioridades e a ação de limpar são exibidas dentro da barra lateral
 - **AND** a listagem de notas não é precedida por um card de filtros no conteúdo principal
+- **AND** não há selects nem botão Filtrar
 
 #### Scenario: Filtros não aparecem fora da listagem
 
 - **GIVEN** que o usuário acessa o detalhe, a criação, a edição ou a exclusão de uma nota
 - **WHEN** a página é renderizada
-- **THEN** a barra lateral não exibe os controles de filtro de notas
+- **THEN** a barra lateral não exibe a lista de categorias, a lista de prioridades nem a ação de limpar
 
 #### Scenario: Filtro inválido não gera erro 500
 
@@ -120,7 +126,7 @@ O sistema SHALL aceitar os parâmetros `categoriaId` e `prioridade` em `GET /not
 #### Scenario: Limpar filtros
 
 - **GIVEN** que o usuário aplicou filtros na listagem de notas
-- **WHEN** ele aciona "Limpar" na barra lateral
+- **WHEN** ele aciona "Limpar filtros" na barra lateral
 - **THEN** o sistema o leva para `GET /notas` sem filtros
 - **AND** a listagem volta a exibir todas as notas ativas
 

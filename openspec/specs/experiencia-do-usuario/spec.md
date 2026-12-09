@@ -57,15 +57,19 @@ As telas SHALL ser utilizáveis em desktop e mobile sem rolagem horizontal da p�
 - **WHEN** as telas de notas, categorias e lixeira são renderizadas
 - **THEN** o conteúdo e as ações permanecem organizados e legíveis
 
-### Requirement: Cards estilo post-it para notas e lixeira
+### Requirement: Cards de notas e lixeira no padrão Material 3
 
-As listagens de notas ativas e da lixeira SHALL ser apresentadas como cards estilo post-it em todas as larguras, sem tabela. Cada card SHALL exibir título, badge de prioridade, categorias, data de atualização ou exclusão e ações, usando estrutura de lista acessível; no desktop os cards formam uma grade adaptável e no mobile uma coluna.
+As listagens de notas ativas e da lixeira SHALL ser apresentadas como cards do
+Material Design 3 inspirados no Google Keep, em grade responsiva, sem tabela.
+Cada card SHALL exibir título, chip de prioridade, categorias, data de
+atualização ou exclusão e ações, com superfície tonal, cantos arredondados e
+elevação discreta, usando estrutura de lista acessível.
 
 #### Scenario: Listagem de notas em cards
 
 - **GIVEN** que existem notas ativas
 - **WHEN** o usuário acessa `/notas`
-- **THEN** as notas são exibidas em cards estilo post-it em uma grade
+- **THEN** as notas são exibidas em cards do Material Design 3 em uma grade
 - **AND** cada card apresenta título, prioridade, categorias, data de atualização e as ações de ver, editar e excluir
 - **AND** a página não renderiza uma tabela de notas nem exige rolagem horizontal
 
@@ -73,7 +77,7 @@ As listagens de notas ativas e da lixeira SHALL ser apresentadas como cards esti
 
 - **GIVEN** que existem notas na lixeira
 - **WHEN** o usuário acessa `/lixeira`
-- **THEN** as notas são exibidas em cards estilo post-it
+- **THEN** as notas são exibidas em cards do Material Design 3
 - **AND** cada card apresenta título, prioridade, categorias, data de exclusão e as ações de restaurar e excluir definitivamente
 - **AND** a página não renderiza uma tabela de notas
 
@@ -98,17 +102,21 @@ As listagens de notas ativas e da lixeira SHALL ser apresentadas como cards esti
 - **GIVEN** que existem categorias cadastradas
 - **WHEN** o usuário acessa `/categorias`
 - **THEN** a listagem permanece em tabela com título, quantidade de notas e ações
-- **AND** não é apresentada como cards post-it
+- **AND** não é apresentada como cards de notas
 
 ### Requirement: Ícones nos botões de ação
 
-Os controles de ação compactos de cards e tabelas SHALL exibir apenas o ícone visivelmente, com o texto da ação em `title` e nome acessível equivalente em `aria-label`. As ações primárias de formulários e chamadas para ação SHALL manter ícone e rótulo textual. Os ícones SHALL ser decorativos (`aria-hidden="true"`) e os assets SHALL ser locais, sem CDN.
+Os controles de ação compactos de cards e tabelas SHALL exibir apenas o ícone
+visivelmente, com o texto da ação em `title` e nome acessível equivalente em
+`aria-label`. As ações primárias de formulários e chamadas para ação SHALL
+manter ícone e rótulo textual. Os ícones SHALL usar Material Symbols local e ser
+decorativos (`aria-hidden="true"`), sem CDN.
 
 #### Scenario: Ações de notas exibem apenas o ícone com nome acessível
 
 - **GIVEN** que existem notas ativas
 - **WHEN** o usuário acessa `/notas`
-- **THEN** as ações de ver, editar e excluir de cada card exibem somente o ícone do Bootstrap Icons
+- **THEN** as ações de ver, editar e excluir de cada card exibem somente o ícone de Material Symbols
 - **AND** cada ação possui `title` e `aria-label` com o texto correspondente
 - **AND** os ícones possuem `aria-hidden="true"`
 
@@ -131,7 +139,7 @@ Os controles de ação compactos de cards e tabelas SHALL exibir apenas o ícone
 
 - **GIVEN** que uma página da aplicação é renderizada
 - **WHEN** o HTML e os assets são carregados
-- **THEN** a página referencia o CSS local de `bootstrap-icons`
+- **THEN** a página referencia o CSS local de `material-symbols`
 - **AND** o arquivo de fonte é servido pela própria aplicação
 - **AND** nenhuma URL de CDN é usada para os ícones
 
@@ -139,7 +147,7 @@ Os controles de ação compactos de cards e tabelas SHALL exibir apenas o ícone
 
 - **GIVEN** que o usuário interage com um controle que possui ícone
 - **WHEN** ele passa o mouse ou foca o controle
-- **THEN** há uma transição visual discreta e o foco permanece claramente visível
+- **THEN** há uma transição visual discreta do Material Design 3 e o foco permanece claramente visível
 - **AND** com `prefers-reduced-motion` ativo, a animação é reduzida ou removida
 
 ### Requirement: Ações dos cards reveladas sob demanda
@@ -201,27 +209,31 @@ Datas persistidas em UTC SHALL ser convertidas para o fuso horário configurado 
 
 ### Requirement: Badges de prioridade e estados vazios
 
-A prioridade SHALL ser exibida como badge com rótulo em português e cor distinta para Baixa, Média e Alta, compreensível sem depender apenas da cor. Telas sem dados SHALL exibir um estado vazio com explicação e chamada para a ação principal, de forma consistente entre notas, categorias e lixeira.
+A prioridade SHALL ser exibida como chip do Material Design 3 com rótulo em
+português e cor tonal distinta para Baixa, Média e Alta, compreensível sem
+depender apenas da cor. Telas sem dados SHALL exibir um estado vazio no padrão
+Material 3, com ícone, explicação e chamada para a ação principal, de forma
+consistente entre notas, categorias e lixeira.
 
 #### Scenario: Prioridades exibidas com rótulo e cor distinta
 
 - **GIVEN** que existem notas com prioridades Baixa, Média e Alta
 - **WHEN** a listagem é renderizada
-- **THEN** cada nota exibe o rótulo da prioridade em português
-- **AND** as três prioridades usam classes visuais distintas
+- **THEN** cada nota exibe o rótulo da prioridade em português em um chip Material 3
+- **AND** as três prioridades usam classes visuais tonais distintas
 - **AND** a informação não depende apenas da cor
 
 #### Scenario: Estado vazio de notas
 
 - **GIVEN** que não existe nota ativa
 - **WHEN** o usuário acessa `/notas`
-- **THEN** a tela exibe uma explicação e uma chamada para criar a primeira nota
+- **THEN** a tela exibe um estado vazio Material 3 com explicação e uma chamada para criar a primeira nota
 
 #### Scenario: Estado vazio de categorias e lixeira
 
 - **GIVEN** que não existe categoria cadastrada ou nota na lixeira
 - **WHEN** o usuário acessa `/categorias` ou `/lixeira`
-- **THEN** a tela exibe uma explicação coerente com a área
+- **THEN** a tela exibe um estado vazio Material 3 coerente com a área
 - **AND** oferece uma chamada para a ação principal correspondente
 
 ### Requirement: Formulários seguros e previsíveis
