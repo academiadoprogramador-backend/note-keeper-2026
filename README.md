@@ -5,23 +5,24 @@ O MVP é uma aplicação **ASP.NET Core MVC com Razor Views**, renderizada no se
 sem API pública e com um único usuário implícito.
 
 > **Status:** Fases 0–5 concluídas, incluindo os incrementos 5.1 (tema
-> claro/escuro) e 5.2 (navegação lateral e filtros contextuais). A Fase 6
-> (Operação e entrega) está pendente; veja o
+> claro/escuro), 5.2 (navegação lateral e filtros contextuais) e 5.3 (design
+> Material 3). A Fase 6 (Operação e entrega) está pendente; veja o
 > [roadmap de implementação](docs/tdd.md#12-roadmap-de-implementação) para a
 > sequência, o status e a rastreabilidade das changes.
 >
 > O ciclo de vida das notas está completo, com páginas amigáveis de 404 e erro,
-> barra lateral de navegação com offcanvas no mobile, filtros de notas na barra
-> lateral, cards post-it para notas e lixeira, ícones de ação locais, tema
-> claro/escuro, datas no fuso configurado, acessibilidade básica e auditoria de
-> formulários e consultas.
+> barra lateral de navegação com offcanvas no mobile, filtros de notas por
+> categoria e prioridade na barra lateral, cards do Material Design 3 para notas
+> e lixeira, Roboto e Material Symbols locais, tema claro/escuro, datas no fuso
+> configurado, acessibilidade básica e auditoria de formulários e consultas.
 
 ## Stack
 
 - .NET 10 / ASP.NET Core MVC com Razor Views
 - Bootstrap 5 local (sem dependência de CDN)
-- Bootstrap Icons 1.13.1 local para os ícones de ação (licença em
-  `src/NoteKeeper.Web/wwwroot/lib/bootstrap-icons/LICENSE`)
+- Material Design 3 com tokens CSS, Roboto e Material Symbols locais
+  (licenças em `src/NoteKeeper.Web/wwwroot/lib/roboto/OFL.txt` e
+  `src/NoteKeeper.Web/wwwroot/lib/material-symbols/LICENSE.txt`)
 - EF Core 10 + SQL Server
 - SQL Server 2022 em container via Docker Compose
 - MSTest + `WebApplicationFactory`; Testcontainers para testes de integração
@@ -157,19 +158,27 @@ Rotas disponíveis:
 
 ## Experiência e acessibilidade
 
-- Notas ativas e lixeira usam cards estilo post-it em todas as larguras; a
-  listagem de categorias permanece em tabela com contêiner rolável.
+- Notas ativas e lixeira usam cards do Material Design 3 inspirados no Google
+  Keep em todas as larguras; a listagem de categorias permanece em tabela com
+  contêiner rolável.
+- O sistema visual usa tokens MD3 (`--md-sys-*`) para cores, tipografia, forma,
+  elevação, estados e movimento; Roboto e Material Symbols são servidos
+  localmente, sem CDN.
+- Na listagem de notas, a sidebar separa Categorias de Notas/Lixeira, lista as
+  categorias por quantidade de notas ativas e as prioridades em chips coloridos;
+  clicar em qualquer filtro atualiza a listagem e "Limpar filtros" remove ambos.
 - As ações compactas dos cards e da tabela de categorias usam apenas o ícone
   visível, com `title` e `aria-label` para tooltip e nome acessível; as ações
-  primárias mantêm ícone e rótulo textual. Os assets são locais, sem CDN.
+  primárias mantêm ícone e rótulo textual.
 - As ações dos cards aparecem no hover (desktop), no foco por teclado e no
   toque/seleção (mobile), com fechamento ao tocar fora ou pressionar `Escape`.
-- A interface alterna entre tema claro e escuro pelo controle no navbar; a escolha
+- A interface alterna entre tema claro e escuro pelo controle no topo; a escolha
   fica salva no navegador e, na primeira visita, segue a preferência do sistema.
-- O tema é aplicado no `<head>` antes do conteúdo, sem flash, e as cores usam
-  variáveis do Bootstrap; sem JavaScript, a página segue o tema do sistema.
-- Cards, badges, foco e links mantêm contraste nos dois temas, preservando a
-  identidade post-it e a paleta de prioridades.
+- O tema é aplicado no `<head>` antes do conteúdo, sem flash, e as cores usam os
+  esquemas MD3 claro e escuro; ambos adotam uma paleta fria (azul/teal). Sem
+  JavaScript, a página segue o tema do sistema.
+- Cards, chips, foco e links mantêm contraste nos dois temas, preservando a
+  identidade Material 3 e a paleta de prioridades.
 - O layout oferece link para pular a navegação, `main` focável, navegação com
   `aria-current`, mensagens de feedback anunciadas e foco visível.
 - Formulários exibem resumo de validação acima dos campos, erros associados por
@@ -191,9 +200,9 @@ unidade de trabalho, mapeamento, índices, chaves estrangeiras, seed e as rotas 
 de notas, lixeira e categorias (listagem, detalhe, formulários, filtros, ordenação,
 exclusão lógica, restauração, exclusão definitiva, confirmação de ações destrutivas,
 validação, conflito, 404 amigável, página de erro 500, antiforgery, overposting,
-cards post-it, ícones locais, ações compactas, revelação sob demanda,
-alternância de tema, acessibilidade, conversão de datas, navegação e contagens). O
-GitHub Actions disponibiliza Docker para a suíte.
+cards Material 3, ícones Material Symbols locais, ações compactas, revelação sob
+demanda, alternância de tema, sistema visual MD3, acessibilidade, conversão de
+datas, navegação e contagens). O GitHub Actions disponibiliza Docker para a suíte.
 
 É necessário ter Docker em execução para rodar os testes de integração.
 

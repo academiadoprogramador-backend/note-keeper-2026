@@ -141,3 +141,98 @@ acessível.
 - **WHEN** o conteúdo do drawer é renderizado
 - **THEN** o botão de fechar possui nome acessível em português
 - **AND** o foco permanece visível ao percorrer seus controles
+
+## ADDED Requirements
+
+### Requirement: Categorias na barra lateral
+
+A barra lateral SHALL separar o link Categorias dos itens Notas e Lixeira e, na
+listagem de notas, SHALL listar abaixo dele as categorias ordenadas por
+quantidade de notas ativas, com título e contagem. Cada categoria SHALL filtrar
+as notas ao ser acionada, SHALL indicar a categoria ativa e SHALL oferecer uma
+opção para remover o filtro de categoria.
+
+#### Scenario: Categorias separadas de Notas e Lixeira
+
+- **GIVEN** que o usuário acessa qualquer tela da aplicação
+- **WHEN** a barra lateral é renderizada
+- **THEN** o link Categorias aparece em um grupo separado de Notas e Lixeira
+- **AND** continua levando para `/categorias`
+
+#### Scenario: Categorias ordenadas por notas ativas
+
+- **GIVEN** que existem categorias com quantidades diferentes de notas ativas
+- **WHEN** o usuário acessa `/notas`
+- **THEN** as categorias são listadas da maior para a menor quantidade de notas ativas
+- **AND** empates são ordenados pelo título
+- **AND** cada item exibe a quantidade de notas ativas
+
+#### Scenario: Clique na categoria filtra as notas
+
+- **GIVEN** que existem notas ativas vinculadas a mais de uma categoria
+- **WHEN** o usuário aciona uma categoria na barra lateral
+- **THEN** a listagem exibe apenas as notas daquela categoria
+- **AND** a categoria acionada fica indicada como ativa
+
+#### Scenario: Categoria ativa é acessível
+
+- **GIVEN** que uma categoria está selecionada
+- **WHEN** a barra lateral é renderizada
+- **THEN** o link da categoria possui `aria-current="true"`
+- **AND** o nome acessível inclui o título e a quantidade de notas ativas
+
+#### Scenario: Remover o filtro de categoria
+
+- **GIVEN** que uma categoria está selecionada na listagem de notas
+- **WHEN** o usuário aciona "Todas as categorias"
+- **THEN** o filtro de categoria é removido
+- **AND** o filtro de prioridade, se existir, é preservado
+
+#### Scenario: Lista de categorias restrita à listagem
+
+- **GIVEN** que o usuário acessa uma tela fora da listagem de notas
+- **WHEN** a barra lateral é renderizada
+- **THEN** o link Categorias continua disponível
+- **AND** a lista de categorias para filtro não é exibida
+
+### Requirement: Prioridades na barra lateral
+
+A barra lateral SHALL listar as prioridades Alta, Média e Baixa como links com
+destaque de cor, além da opção "Todas as prioridades". Cada link SHALL filtrar
+as notas ao ser acionado, SHALL preservar a categoria selecionada e SHALL indicar
+a prioridade ativa visualmente e por `aria-current="true"`.
+
+#### Scenario: Prioridades destacadas por cor
+
+- **GIVEN** que o usuário acessa `/notas`
+- **WHEN** a lista de prioridades é renderizada
+- **THEN** Alta, Média e Baixa exibem chips com cores distintas
+- **AND** a informação não depende apenas da cor, pois o rótulo textual acompanha o chip
+
+#### Scenario: Clique na prioridade filtra as notas
+
+- **GIVEN** que existem notas ativas de prioridades diferentes
+- **WHEN** o usuário aciona uma prioridade na barra lateral
+- **THEN** a listagem exibe apenas as notas daquela prioridade
+- **AND** a prioridade acionada fica indicada como ativa
+
+#### Scenario: Prioridade ativa é acessível
+
+- **GIVEN** que uma prioridade está selecionada
+- **WHEN** a barra lateral é renderizada
+- **THEN** o link da prioridade possui `aria-current="true"`
+- **AND** o nome acessível corresponde ao rótulo da prioridade
+
+#### Scenario: Prioridade preserva a categoria
+
+- **GIVEN** que uma categoria está selecionada
+- **WHEN** o usuário aciona uma prioridade
+- **THEN** o filtro de categoria é preservado
+- **AND** a listagem combina categoria e prioridade
+
+#### Scenario: Remover o filtro de prioridade
+
+- **GIVEN** que uma prioridade está selecionada
+- **WHEN** o usuário aciona "Todas as prioridades"
+- **THEN** o filtro de prioridade é removido
+- **AND** o filtro de categoria, se existir, é preservado

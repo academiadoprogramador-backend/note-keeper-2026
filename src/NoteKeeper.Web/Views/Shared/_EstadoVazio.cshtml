@@ -1,13 +1,13 @@
 @model EstadoVazioViewModel
 
 <div class="text-center border rounded bg-body-tertiary p-5 estado-vazio">
-    <i class="bi @Model.Icone display-6 text-secondary" aria-hidden="true"></i>
+    <span class="material-symbols-outlined app-icone-destaque text-secondary" aria-hidden="true">@Model.Icone</span>
     <h2 class="h5 mt-3">@Model.Titulo</h2>
     <p class="text-muted">@Model.Mensagem</p>
     <a class="btn btn-primary botao-icone"
        asp-controller="@Model.Controlador"
        asp-action="@Model.Acao">
-        <i class="bi @Model.IconeAcao" aria-hidden="true"></i>
+        <span class="material-symbols-outlined" aria-hidden="true">@Model.IconeAcao</span>
         <span>@Model.TextoAcao</span>
     </a>
 </div>

@@ -336,7 +336,9 @@ Todas as rotas com `{id}` usam restrição `guid`.
 | `categoriaId` | `Guid`      | Não         | Filtra por uma única categoria               |
 | `prioridade`  | Enumeração  | Não         | Valores técnicos: `Baixa`, `Media` ou `Alta` |
 
-Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
+Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro. A
+categoria e a prioridade são escolhidas por links na barra lateral; não há
+selects nem botão Filtrar, e "Limpar filtros" remove ambos.
 
 ### 7.3 Campos dos formulários
 
@@ -374,8 +376,9 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 
 ### 7.5 Comportamento das telas
 
-- **Listagem de notas:** filtros no topo, tabela ou cards com título, prioridade,
-  categorias, data de atualização e ações (ver, editar, excluir). Botão "Nova nota".
+- **Listagem de notas:** filtros na barra lateral, com categorias por clique e
+  prioridades em chips coloridos, e cards com título, prioridade, categorias,
+  data de atualização e ações (ver, editar, excluir). Botão "Nova nota".
 - **Formulário de nota:** categorias em checkboxes, prioridade em select, botões
   "Salvar" e "Cancelar".
 - **Detalhe da nota:** título, descrição, prioridade, categorias e datas; ações de
@@ -388,21 +391,27 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 - **Categorias:** lista com título, quantidade de notas e ações; formulários simples
   de criação e edição; confirmação de exclusão em página própria, com bloqueio e
   quantidade de notas quando houver vínculos.
-- **Navegação principal:** Notas, Categorias e Lixeira.
-- **Listagens de notas e lixeira:** cards estilo post-it em todas as larguras, com
-  título, prioridade, categorias, data e ações; a listagem de categorias permanece
-  em tabela contida em contêiner rolável.
-- **Ícones de ação:** Bootstrap Icons local, com o mesmo ícone para o mesmo
+- **Navegação principal:** Notas, Categorias e Lixeira em barra lateral, com top
+  app bar e navigation drawer no padrão Material Design 3. A listagem de notas
+  exibe abaixo de Categorias a lista de categorias por quantidade de notas e a
+  lista de prioridades com chips coloridos.
+- **Sistema visual:** tokens MD3 de cor, tipografia, forma, elevação, estado e
+  movimento; Roboto e Material Symbols servidos localmente, sem CDN.
+- **Listagens de notas e lixeira:** cards do Material Design 3 inspirados no
+  Google Keep em todas as larguras, com título, prioridade, categorias, data e
+  ações; a listagem de categorias permanece em tabela contida em contêiner rolável.
+- **Ícones de ação:** Material Symbols local, com o mesmo ícone para o mesmo
   conceito e sem CDN. Ações compactas de cards e tabelas mostram apenas o ícone,
   com `title` e `aria-label`; ações primárias mantêm ícone e texto.
 - **Ações dos cards:** ocultas até o hover (desktop), foco por teclado ou
   toque/seleção (mobile), sem deslocar o layout e com fechamento ao tocar fora ou
   pressionar `Escape`.
-- **Tema claro/escuro:** controle no navbar com ícone e nome acessível; a escolha
+- **Tema claro/escuro:** controle no topo com ícone e nome acessível; a escolha
   fica salva no navegador, a primeira visita segue a preferência do sistema e o
   tema é aplicado antes do conteúdo, sem flash.
-- **Contraste e identidade:** texto, links, bordas, foco e badges mantêm contraste
-  nos dois temas, preservando os cards post-it e a paleta de prioridades.
+- **Contraste e identidade:** texto, links, bordas, foco e chips mantêm contraste
+  nos dois temas, preservando os cards do Material Design 3 e a paleta de
+  prioridades.
 - **Responsividade:** layout utilizável em desktop e mobile, com cards em grade no
   desktop e uma coluna no mobile, sem rolagem horizontal da página.
 - **Prioridade:** badges com cores distintas (Alta, Média e Baixa).
@@ -425,7 +434,7 @@ Sem paginação no MVP: a tela lista todas as notas que atendem ao filtro.
 | 6 | Bloquear exclusão de categoria com notas vinculadas             | Preserva vínculos e evita perda silenciosa de organização.                 | TD-07         |
 | 7 | Sem autenticação ou multiusuário no MVP                         | Permite validar o domínio antes de investir em identidade e isolamento.    | TD-04         |
 | 8 | Interface e mensagens em português do Brasil                    | Alinha o produto ao público e ao time.                                     | TD-12         |
-| 9 | Notas e lixeira em cards post-it, com ícones de ação locais     | Melhora a leitura, a responsividade e o reconhecimento das ações.          | TD-01         |
+| 9 | Notas e lixeira em cards Material 3, com ícones de ação locais | Melhora a leitura, a responsividade e o reconhecimento das ações.          | TD-01         |
 | 10 | Datas exibidas no fuso horário configurado                     | Mantém a experiência consistente com o fuso local do usuário.              | TD-01, TD-09  |
 
 > Os identificadores `TD-xx` referenciam as decisões correspondentes em
@@ -466,13 +475,15 @@ critérios de saída detalhados estão no documento técnico.
 | 3    | Notas                   | Criar, consultar, editar e filtrar notas                          | M3    | Concluída | `2026-12-03-fase-3-notas` |
 | 4    | Lixeira                 | Excluir, restaurar e excluir definitivamente notas                | M4    | Concluída | `2026-12-03-fase-4-lixeira` |
 | 5    | Qualidade e experiência | Interface validada, erros tratados e uso em desktop e mobile      | M5    | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
-| 5.1  | Tema claro/escuro (incremento) | Alternar tema preservando identidade visual e contraste    | M5    | Concluída | `2026-12-08-fase-6-tema-claro-escuro` (nome histórico) |
+| 5.1  | Tema claro/escuro (incremento) | Alternar tema preservando identidade visual e contraste    | M5    | Concluída | `2026-12-08-fase-5-tema-claro-escuro` |
 | 5.2  | Navegação lateral e filtros (incremento) | Navegar pela barra lateral e filtrar notas no mesmo lugar | M5    | Concluída | `2026-12-08-fase-5-sidebar-navegacao-filtros` |
+| 5.3  | Design Material 3 (incremento) | Alinhar a interface ao MD3 e aproximar a experiência do Google Keep | M5 | Concluída | `fase-5-material-design-3` (arquivo pendente) |
 | 6    | Operação e entrega      | MVP testado, documentado e pronto para demonstração               | M6    | Pendente  | — |
 
-> O tema claro/escuro e a navegação lateral são os incrementos 5.1 e 5.2 da
-> Fase 5; a Fase 6 (Operação e entrega) permanece pendente. O roadmap detalhado,
-> com entregáveis e critérios de saída, está na seção 12 do documento técnico.
+> O tema claro/escuro, a navegação lateral e o design Material 3 são os
+> incrementos 5.1, 5.2 e 5.3 da Fase 5; a Fase 6 (Operação e entrega) permanece
+> pendente. O roadmap detalhado, com entregáveis e critérios de saída, está na
+> seção 12 do documento técnico.
 >
 > As histórias de usuário US-01 a US-05 são entregues nas fases 2, 3 e 4, conforme a
 > rastreabilidade da seção 12.3 do documento técnico.

@@ -1,0 +1,42 @@
+@model NotaIndexViewModel
+
+@{
+    var todasAtiva = Model.CategoriaId is null;
+}
+
+<ul class="menu-lateral__categorias" aria-label="Filtrar notas por categoria">
+    <li>
+        <a class="menu-lateral__categoria @(todasAtiva ? "active" : null)"
+           aria-current="@(todasAtiva ? "true" : null)"
+           aria-label="Todas as categorias"
+           asp-controller="Notas"
+           asp-action="Index"
+           asp-route-prioridade="@Model.Prioridade">
+            <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+            <span class="menu-lateral__categoria-titulo">Todas as categorias</span>
+        </a>
+    </li>
+    @foreach (var categoria in Model.Categorias)
+    {
+        var ativa = Model.CategoriaId == categoria.Id;
+        var rotuloContagem = categoria.QuantidadeNotasAtivas == 1
+            ? "1 nota ativa"
+            : $"{categoria.QuantidadeNotasAtivas} notas ativas";
+
+        <li>
+            <a class="menu-lateral__categoria @(ativa ? "active" : null)"
+               aria-current="@(ativa ? "true" : null)"
+               aria-label="@($"{categoria.Titulo}, {rotuloContagem}")"
+               asp-controller="Notas"
+               asp-action="Index"
+               asp-route-categoriaId="@categoria.Id"
+               asp-route-prioridade="@Model.Prioridade">
+                <span class="material-symbols-outlined" aria-hidden="true">label</span>
+                <span class="menu-lateral__categoria-titulo">@categoria.Titulo</span>
+                <span class="menu-lateral__categoria-contagem" aria-hidden="true">
+                    @categoria.QuantidadeNotasAtivas
+                </span>
+            </a>
+        </li>
+    }
+</ul>

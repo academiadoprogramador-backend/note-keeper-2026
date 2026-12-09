@@ -10,15 +10,15 @@
         TextoAcao = "Criar primeira categoria",
         Controlador = "Categorias",
         Acao = "Criar",
-        Icone = "bi-tags",
-        IconeAcao = "bi-plus-circle"
+        Icone = "label",
+        IconeAcao = "add_circle"
     };
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Categorias</h1>
     <a class="btn btn-primary botao-icone" asp-action="Criar">
-        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
         <span>Nova categoria</span>
     </a>
 </div>
@@ -30,7 +30,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle tabela-categorias">
+        <table class="table align-middle tabela-categorias">
             <caption class="visually-hidden">Categorias cadastradas</caption>
             <thead>
                 <tr>
@@ -47,19 +47,19 @@ else
                         <td>@categoria.QuantidadeNotasAtivas</td>
                         <td class="text-end">
                             <div class="d-flex flex-wrap justify-content-end gap-2">
-                                <a class="btn btn-sm btn-outline-secondary botao-icone"
+                                <a class="btn app-botao-icone"
                                    asp-action="Editar"
                                    asp-route-id="@categoria.Id"
                                    title="Editar"
                                    aria-label="Editar">
-                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                                 </a>
-                                <a class="btn btn-sm btn-outline-danger botao-icone"
+                                <a class="btn app-botao-icone app-botao-icone--erro"
                                    asp-action="Excluir"
                                    asp-route-id="@categoria.Id"
                                    title="Excluir"
                                    aria-label="Excluir">
-                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                                 </a>
                             </div>
                         </td>

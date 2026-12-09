@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function atualizarControleTema() {
         var escuro = temaAtual() === "dark";
-        var icone = botaoTema.querySelector(".bi");
+        var icone = botaoTema.querySelector(".material-symbols-outlined");
         var rotulo = escuro ? "Ativar tema claro" : "Ativar tema escuro";
 
         botaoTema.setAttribute("aria-label", rotulo);
@@ -73,8 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
         botaoTema.setAttribute("aria-pressed", escuro ? "true" : "false");
 
         if (icone) {
-            icone.classList.toggle("bi-sun", escuro);
-            icone.classList.toggle("bi-moon-stars", !escuro);
+            icone.textContent = escuro ? "light_mode" : "dark_mode";
         }
     }
 

@@ -74,7 +74,8 @@ public sealed class TemaClaroEscuroTestes
         StringAssert.Contains(html, "hidden");
         StringAssert.Contains(html, "aria-label=\"Ativar tema escuro\"");
         StringAssert.Contains(html, "aria-pressed=\"false\"");
-        StringAssert.Contains(html, "bi bi-moon-stars");
+        StringAssert.Contains(html, "material-symbols-outlined");
+        StringAssert.Contains(html, ">dark_mode</span>");
         StringAssert.Contains(html, "aria-hidden=\"true\"");
     }
 
@@ -96,25 +97,32 @@ public sealed class TemaClaroEscuroTestes
     public async Task ObterCssPrincipal_DeveConterVariaveisDeTema()
     {
         // Agir
-        using var resposta = await _cliente.GetAsync("/css/site.css");
-        var css = await resposta.Content.ReadAsStringAsync();
+        using var respostaDesign = await _cliente.GetAsync("/css/design-system.css");
+        var design = await respostaDesign.Content.ReadAsStringAsync();
+        using var respostaSite = await _cliente.GetAsync("/css/site.css");
+        var site = await respostaSite.Content.ReadAsStringAsync();
 
         // Verificar
-        Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
-        StringAssert.Contains(css, "--nota-card-fundo");
-        StringAssert.Contains(css, "--nota-card-borda");
-        StringAssert.Contains(css, "--nota-card-divisor");
-        StringAssert.Contains(css, "[data-bs-theme=\"dark\"]");
-        StringAssert.Contains(css, "background: var(--nota-card-fundo)");
-        StringAssert.Contains(css, "var(--bs-primary)");
-        StringAssert.Contains(css, "var(--bs-link-color)");
-        StringAssert.Contains(css, "var(--bs-box-shadow-sm)");
-        StringAssert.Contains(css, "@media (prefers-color-scheme: dark)");
-        StringAssert.Contains(css, ":root:not([data-bs-theme])");
-        Assert.IsFalse(css.Contains("#0077cc"));
-        Assert.IsFalse(css.Contains("#1b6ec2"));
-        Assert.IsFalse(css.Contains("#e5e5e5"));
-        Assert.IsFalse(css.Contains("#258cfb"));
+        Assert.AreEqual(HttpStatusCode.OK, respostaDesign.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, respostaSite.StatusCode);
+        StringAssert.Contains(design, "--md-sys-color-primary");
+        StringAssert.Contains(design, "--md-sys-color-surface");
+        StringAssert.Contains(design, "--md-sys-color-on-surface");
+        StringAssert.Contains(design, "--md-sys-typescale-font-family");
+        StringAssert.Contains(design, "[data-bs-theme=\"dark\"]");
+        StringAssert.Contains(design, "@media (prefers-color-scheme: dark)");
+        StringAssert.Contains(design, ":root:not([data-bs-theme])");
+        StringAssert.Contains(design, "--md-sys-elevation-level1");
+        StringAssert.Contains(design, "--md-sys-shape-corner-medium");
+        StringAssert.Contains(design, "--bs-primary: var(--md-sys-color-primary)");
+        StringAssert.Contains(site, "var(--bs-link-color)");
+        StringAssert.Contains(site, "var(--md-sys-color-primary)");
+        StringAssert.Contains(site, "prefers-reduced-motion: reduce");
+        Assert.IsFalse(design.Contains("https://", StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(design.Contains("#0077cc"));
+        Assert.IsFalse(design.Contains("#1b6ec2"));
+        Assert.IsFalse(design.Contains("#e5e5e5"));
+        Assert.IsFalse(design.Contains("#258cfb"));
     }
 
     [TestMethod]
@@ -127,8 +135,8 @@ public sealed class TemaClaroEscuroTestes
         // Verificar
         Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
         StringAssert.Contains(js, "alternar-tema");
-        StringAssert.Contains(js, "bi-sun");
-        StringAssert.Contains(js, "bi-moon-stars");
+        StringAssert.Contains(js, "light_mode");
+        StringAssert.Contains(js, "dark_mode");
         StringAssert.Contains(js, "aria-pressed");
         StringAssert.Contains(js, "notekeeperTema.definir");
         StringAssert.Contains(js, "prefers-color-scheme: dark");

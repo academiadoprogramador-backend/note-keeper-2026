@@ -93,9 +93,14 @@ public sealed class NotasController : Controller
         {
             Notas = notas.Select(MapearLista).ToArray(),
             Categorias = categorias
+                .OrderByDescending(categoria => categoria.QuantidadeNotasAtivas)
+                .ThenBy(
+                    categoria => categoria.Titulo,
+                    StringComparer.CurrentCultureIgnoreCase)
                 .Select(categoria => new CategoriaOpcaoViewModel(
                     categoria.Id,
-                    categoria.Titulo))
+                    categoria.Titulo,
+                    categoria.QuantidadeNotasAtivas))
                 .ToArray(),
             CategoriaId = categoriaSelecionada,
             Prioridade = prioridadeSelecionada,
@@ -325,7 +330,8 @@ public sealed class NotasController : Controller
         modelo.CategoriasDisponiveis = categorias
             .Select(categoria => new CategoriaOpcaoViewModel(
                 categoria.Id,
-                categoria.Titulo))
+                categoria.Titulo,
+                categoria.QuantidadeNotasAtivas))
             .ToArray();
     }
 

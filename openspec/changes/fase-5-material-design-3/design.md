@@ -70,41 +70,43 @@ tipografia, forma, elevação, estado e movimento, carregado antes de `site.css`
 **Alternativa descartada:** manter tudo em `site.css`; menos arquivos, porém
 dificulta a manutenção e a auditoria de tokens.
 
-### 3. Esquema de cor Keep-inspired com papéis MD3
+### 3. Esquema de cor frio com papéis MD3
 
-Adotar um seed âmbar/dourado inspirado no Google Keep e derivar os papéis MD3.
-Valores iniciais (a validar com o script de contraste antes do merge):
+Adotar um esquema frio (azul/teal) nos dois temas, com variantes clara e escura
+derivadas dos mesmos papéis MD3. Valores iniciais (a validar com o script de
+contraste antes do merge):
 
-| Papel | Claro | Escuro |
+| Papel | Claro (frio) | Escuro (frio) |
 | --- | --- | --- |
-| `primary` | `#7A5900` | `#F6BF26` |
-| `on-primary` | `#FFFFFF` | `#3F2E00` |
-| `primary-container` | `#FFDEA6` | `#5C4300` |
-| `on-primary-container` | `#261A00` | `#FFDEA6` |
-| `secondary` | `#6B5E3F` | `#D7C5A1` |
-| `secondary-container` | `#F4E1BC` | `#52452B` |
-| `on-secondary-container` | `#241A04` | `#F4E1BC` |
-| `surface` | `#FFFBF2` | `#16130A` |
-| `surface-container-low` | `#FFF9EC` | `#1F1B10` |
-| `surface-container` | `#F9F2E4` | `#231F14` |
-| `surface-container-high` | `#F3EDDF` | `#2E291D` |
-| `on-surface` | `#1F1B10` | `#EBE2D0` |
-| `on-surface-variant` | `#4F4530` | `#D3C5A9` |
-| `outline` | `#817660` | `#9B8F78` |
-| `outline-variant` | `#D3C5A9` | `#4F4530` |
+| `primary` | `#00639B` | `#9CCAFF` |
+| `on-primary` | `#FFFFFF` | `#003258` |
+| `primary-container` | `#CDE5FF` | `#00497D` |
+| `on-primary-container` | `#001D33` | `#D1E4FF` |
+| `secondary` | `#4F5F70` | `#B8C8DA` |
+| `secondary-container` | `#D3E4F7` | `#38485A` |
+| `on-secondary-container` | `#0C1D2B` | `#D4E4F7` |
+| `surface` | `#F7FAFD` | `#0F1418` |
+| `surface-container-low` | `#F1F4F9` | `#171C1F` |
+| `surface-container` | `#EBEEF3` | `#1B2024` |
+| `surface-container-high` | `#E5E9EE` | `#262B2F` |
+| `on-surface` | `#191C20` | `#DFE4E8` |
+| `on-surface-variant` | `#41474D` | `#BEC8CE` |
+| `outline` | `#6F7883` | `#899399` |
+| `outline-variant` | `#C3C7CF` | `#3F484D` |
 | `error` | `#BA1A1A` | `#FFB4AB` |
 | `error-container` | `#FFDAD6` | `#93000A` |
 | `on-error-container` | `#410002` | `#FFDAD6` |
 
-Prioridades usam extensões semânticas: Alta → `error-container`, Média →
-`tertiary-container` (âmbar esverdeado), Baixa → `success-container` (verde
-customizado). O rótulo textual do chip sempre acompanha a cor.
+Nos dois temas, as prioridades usam as mesmas famílias frias: Alta → rosa, Média
+→ índigo e Baixa → teal, em variantes tonais claras e escuras. O rótulo textual
+do chip sempre acompanha a cor.
 
-**Por quê:** o âmbar aproxima a marca do Keep e diferencia o NoteKeeper do azul
-padrão do Bootstrap; os papéis MD3 garantem pares `on-*` com contraste.
+**Por quê:** a paleta fria unifica os temas e suaviza a transição entre claro e
+escuro; o claro mantém a leveza e o escuro o contraste. Os papéis MD3 garantem
+pares `on-*` com contraste.
 
-**Alternativa descartada:** manter o azul Bootstrap como seed; menos mudança,
-mas não entrega a identidade Keep solicitada.
+**Alternativa descartada:** manter o tema claro quente (âmbar/Keep) e apenas o
+escuro frio; menos mudança, mas cria um salto visual entre os temas.
 
 ### 4. Temas claro/escuro com blocos explícitos
 
@@ -204,6 +206,7 @@ reduz o atraso; o teste de todas as views garante que nenhum `bi-` permaneça.
 | `_EstadoVazio` | Superfície `surface-container-low`, raio 16dp, ícone 48dp, título `title-large` |
 | Barra superior | Top app bar 64dp, `surface`, título `title-large` |
 | `.app-menu-lateral` | Navigation drawer 256dp, `surface-container-low`, item ativo com indicador `secondary-container` arredondado |
+| Filtros de categoria e prioridade | Listas de links `menu-lateral__categoria` e `menu-lateral__prioridade`, com contagem, chips coloridos, item ativo em `secondary-container` e "Todas" |
 | Offcanvas mobile | Modal drawer 360dp (máx. 85vw), cantos finais 16dp, scrim `on-surface` 32% |
 
 **Por quê:** cobre os componentes reais do projeto sem criar uma biblioteca
@@ -221,7 +224,27 @@ Tokens de duração (`short4` 200ms, `medium2` 300ms) e curva
 
 **Por quê:** atende ao MD3 e mantém a preferência de movimento já especificada.
 
-### 9. Verificação
+### 9. Categorias e prioridades na barra lateral
+
+- `CategoriaOpcaoViewModel` passa a carregar `QuantidadeNotasAtivas`; o
+  controller ordena por quantidade decrescente e, em empate, por título.
+- O layout separa Categorias de Notas/Lixeira e expõe a seção
+  `CategoriasLaterais`; a listagem de notas injeta `_CategoriasLaterais`, que
+  renderiza "Todas as categorias" e a lista com contagem.
+- Cada link de categoria preserva a prioridade selecionada e marca a categoria
+  ativa com `aria-current="true"` e indicador visual.
+- `_FiltrosNotas` remove o select e o botão Filtrar; renderiza a lista de
+  prioridades com chips coloridos (`nota-prioridade-*`), a opção "Todas", um
+  check no item ativo e o link "Limpar filtros". Cada link preserva a categoria.
+- As listas usam camadas de estado, foco visível e `prefers-reduced-motion`.
+
+**Por quê:** um clique filtra por categoria ou prioridade, mostra a contagem e
+reutiliza as consultas existentes, sem criar rota ou formulário novo.
+
+**Alternativa descartada:** manter os selects e adicionar links; duplicaria os
+controles e deixaria a sidebar mais densa.
+
+### 10. Verificação
 
 - Atualizar testes existentes que citam `bootstrap-icons`, `bi-*` e cores
   post-it.
@@ -229,18 +252,24 @@ Tokens de duração (`short4` 200ms, `medium2` 300ms) e curva
   iconografia, mapeamento de componentes e `prefers-reduced-motion`.
 - Rodar build Release, suíte completa e `openspec validate --strict`.
 - Verificar no navegador em 1280×800, 768×1024 e 375×812, nos dois temas, com
-  foco por teclado, offcanvas, formulários e fallback sem JS.
+  foco por teclado, offcanvas, formulários, categorias e fallback sem JS.
 - Medir contraste dos pares principais e registrar em `docs/tdd.md`.
+- Testar a ordem das categorias por notas ativas, o filtro por clique, a
+  preservação da prioridade e da categoria, o destaque colorido das prioridades
+  e a ausência dos selects e do botão Filtrar.
 
 ## Risks / Trade-offs
 
+- **Muitas categorias na sidebar** → a barra lateral rola; títulos longos são
+  truncados com reticências e a contagem permanece visível.
 - **Peso dos assets de fonte** → subset latin em woff2, `preload` apenas do
   Roboto regular/medium e do Material Symbols, `font-display` adequado.
 - **Conflito de especificidade com Bootstrap** → preferir variáveis CSS e
   seletores escopados; usar `!important` só onde o Bootstrap já exige (ex.:
   fundo do offcanvas).
-- **Contraste do âmbar** → medir os pares `on-*` e ajustar os hexadecimais antes
-  do merge; o rótulo textual nunca depende só da cor.
+- **Contraste dos dois esquemas** → medir os pares `on-*` do esquema frio no
+  claro e no escuro e ajustar os hexadecimais antes do merge; o rótulo textual
+  nunca depende só da cor.
 - **Ícones esquecidos** → busca global por `bi-` e teste de todas as views;
   remover a referência ao CSS de Bootstrap Icons só após a substituição.
 - **Flash de ligadura dos ícones** → `font-display: block` + preload; ícones são

@@ -21,8 +21,8 @@ public sealed class EstadoVazioViewModel
     public string Acao { get; init; } = string.Empty;
 
     /// <summary>Ícone decorativo do estado vazio.</summary>
-    public string Icone { get; init; } = "bi-journal-text";
+    public string Icone { get; init; } = "description";
 
     /// <summary>Ícone decorativo da chamada para ação.</summary>
-    public string IconeAcao { get; init; } = "bi-plus-circle";
+    public string IconeAcao { get; init; } = "add_circle";
 }

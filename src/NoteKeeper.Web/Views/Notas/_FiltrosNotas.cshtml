@@ -1,48 +1,50 @@
 @model NotaIndexViewModel
 
-<section class="filtros-notas" aria-labelledby="titulo-filtros-notas">
-    <h2 class="h6 filtros-notas__titulo" id="titulo-filtros-notas">Filtros</h2>
+<section class="filtros-notas"
+         id="filtros-notas"
+         aria-labelledby="titulo-filtros-notas">
+    <h2 class="h6 filtros-notas__titulo" id="titulo-filtros-notas">Prioridade</h2>
 
-    <form asp-action="Index"
-          method="get"
-          id="filtros-notas"
-          class="filtros-notas__form"
-          aria-labelledby="titulo-filtros-notas">
-        <div class="mb-3">
-            <label for="categoriaId" class="form-label">Categoria</label>
-            <select id="categoriaId" name="categoriaId" class="form-select">
-                <option value="">Todas as categorias</option>
-                @foreach (var categoria in Model.Categorias)
-                {
-                    <option value="@categoria.Id"
-                            selected="@(Model.CategoriaId == categoria.Id)">
-                        @categoria.Titulo
-                    </option>
-                }
-            </select>
-        </div>
-        <div class="mb-3">
-            <label for="prioridade" class="form-label">Prioridade</label>
-            <select id="prioridade" name="prioridade" class="form-select">
-                <option value="">Todas as prioridades</option>
-                @foreach (var prioridade in PrioridadeNotaExibicao.Todas)
-                {
-                    <option value="@prioridade"
-                            selected="@(Model.Prioridade == prioridade)">
-                        @PrioridadeNotaExibicao.ObterNome(prioridade)
-                    </option>
-                }
-            </select>
-        </div>
-        <div class="d-grid gap-2">
-            <button type="submit" class="btn btn-outline-primary botao-icone">
-                <i class="bi bi-funnel" aria-hidden="true"></i>
-                <span>Filtrar</span>
-            </button>
-            <a class="btn btn-outline-secondary botao-icone" asp-action="Index">
-                <i class="bi bi-x-circle" aria-hidden="true"></i>
-                <span>Limpar</span>
+    <ul class="menu-lateral__prioridades" aria-label="Filtrar notas por prioridade">
+        <li>
+            <a class="menu-lateral__prioridade @(Model.Prioridade is null ? "active" : null)"
+               aria-current="@(Model.Prioridade is null ? "true" : null)"
+               aria-label="Todas as prioridades"
+               asp-action="Index"
+               asp-route-categoriaId="@Model.CategoriaId">
+                <span class="menu-lateral__prioridade-chip menu-lateral__prioridade-chip--todas">
+                    <span>Todas</span>
+                    <span class="material-symbols-outlined menu-lateral__prioridade-check" aria-hidden="true">
+                        check
+                    </span>
+                </span>
             </a>
-        </div>
-    </form>
+        </li>
+        @foreach (var prioridade in PrioridadeNotaExibicao.Todas)
+        {
+            var ativa = Model.Prioridade == prioridade;
+
+            <li>
+                <a class="menu-lateral__prioridade @(ativa ? "active" : null)"
+                   aria-current="@(ativa ? "true" : null)"
+                   aria-label="@PrioridadeNotaExibicao.ObterNome(prioridade)"
+                   asp-action="Index"
+                   asp-route-categoriaId="@Model.CategoriaId"
+                   asp-route-prioridade="@prioridade">
+                    <span class="menu-lateral__prioridade-chip @PrioridadeNotaExibicao.ObterClasseCss(prioridade)">
+                        <span>@PrioridadeNotaExibicao.ObterNome(prioridade)</span>
+                        <span class="material-symbols-outlined menu-lateral__prioridade-check" aria-hidden="true">
+                            check
+                        </span>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <a class="btn btn-outline-secondary botao-icone filtros-notas__limpar"
+       asp-action="Index">
+        <span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>
+        <span>Limpar filtros</span>
+    </a>
 </section>

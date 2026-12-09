@@ -199,7 +199,7 @@ Responsabilidades no fluxo:
 | Componente            | Decisão                                                       | Observação                                              |
 | --------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
 | Plataforma            | .NET 10 / ASP.NET Core                                        | Versão LTS disponível no ambiente.                      |
-| Interface             | Razor Views + Bootstrap 5 e Bootstrap Icons 1.13.1 locais      | Sem dependência de CDN para o funcionamento básico.     |
+| Interface             | Razor Views + Bootstrap 5, Material Design 3, Roboto e Material Symbols locais | Sem dependência de CDN para o funcionamento básico.     |
 | Persistência          | EF Core 10 + provider SQL Server                              | Migrações code-first.                                   |
 | Banco local           | SQL Server em container via Docker Compose                    | Volume persistente e senha via variável de ambiente.    |
 | Testes                | MSTest + `WebApplicationFactory` + Testcontainers             | Testes unitários e de integração.                       |
@@ -436,7 +436,7 @@ Ativa   --ExcluirDefinitivamente--> Recusado
 - Redirects após POST e mensagens de feedback.
 - Páginas 404 amigáveis e página `/erro` genérica, sem detalhes internos.
 - Registro estruturado de erros inesperados.
-- Cards post-it, ações compactas com ícones locais, revelação sob demanda,
+- Cards Material Design 3, ações compactas com ícones Material Symbols locais, revelação sob demanda,
   alternância de tema claro/escuro, acessibilidade básica e datas no fuso configurado.
 - Overposting, antiforgery em todas as actions POST e preservação de formulários inválidos.
 
@@ -573,9 +573,13 @@ public sealed class Nota
 - Nomes de campos gerados pelo model binding seguem o ViewModel (`Titulo`,
   `Descricao`, `Prioridade`, `CategoriasSelecionadas`).
 - Formulários usam tag helpers, antiforgery e PRG.
-- Notas ativas e lixeira usam cards estilo post-it; categorias permanecem em
-  tabela contida em contêiner rolável.
-- Ícones usam Bootstrap Icons local e não há CDN. Ações compactas de cards e
+- Notas ativas e lixeira usam cards do Material Design 3 inspirados no Google
+  Keep; categorias permanecem em tabela contida em contêiner rolável.
+- Na listagem de notas, categoria e prioridade são filtradas por links na
+  sidebar, separados de Notas/Lixeira; as categorias são ordenadas por
+  quantidade de notas ativas e as prioridades usam chips coloridos. Cada lista
+  preserva o filtro da outra e "Limpar filtros" remove ambos.
+- Ícones usam Material Symbols local e não há CDN. Ações compactas de cards e
   tabelas exibem apenas o ícone, com `title` e `aria-label`; ações primárias
   mantêm ícone e rótulo textual.
 - As ações dos cards são reveladas no hover (desktop), `:focus-within` (teclado)
@@ -583,15 +587,17 @@ public sealed class Nota
   tocar fora ou pressionar `Escape`.
 - O tema é controlado por `data-bs-theme` no `<html>`, aplicado por um script
   síncrono no `<head>` que lê `localStorage` e, sem preferência salva, usa
-  `prefers-color-scheme`. O controle no navbar é revelado por `site.js` e mantém
+  `prefers-color-scheme`. O controle no topo é revelado por `site.js` e mantém
   `aria-label`/`aria-pressed` sincronizados com o tema ativo.
-- Cores de superfícies, bordas, foco e cards usam variáveis de tema
-  (`--nota-card-*` e `--bs-*`); o tema escuro preserva a identidade post-it e a
-  paleta de prioridades com contraste equivalente.
-- Contrastes medidos (claro/escuro): texto do corpo 15,43:1/11,85:1; texto
-  secundário no card 8,03:1/8,36:1; links 4,50:1/6,39:1; badges Alta e Baixa
-  4,53:1 e Média 9,46:1; foco 4,50:1/3,43:1. Todos acima do mínimo adotado
-  (4,5:1 para texto e 3:1 para foco/controles).
+- Os tokens `--md-sys-*` de cor, tipografia, forma, elevação, estado e movimento
+  ficam em `design-system.css` e são mapeados para `--bs-*`. Os dois temas usam a
+  mesma paleta fria (azul/teal), em variantes clara e escura, preservando a
+  identidade Material 3 e a distinção das prioridades com contraste equivalente.
+- Contrastes medidos (claro/escuro): texto do corpo 16,32:1/14,47:1; texto
+  secundário 8,98:1/10,89:1; `on-primary` sobre `primary` 6,45:1/7,70:1;
+  contornos 4,27:1/5,91:1; foco 6,15:1/10,86:1; chips de prioridade
+  10,48–13,24:1/7,72–8,62:1. Todos acima do mínimo adotado (4,5:1 para texto e
+  3:1 para foco/controles).
 - O layout oferece link de salto, `main` focável, `aria-current`, mensagens de
   feedback anunciadas e erros de formulário associados por `aria-describedby`.
 - Datas são exibidas por `IConversorDataHora`, nunca por `ToString` direto do UTC.
@@ -676,8 +682,9 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 | 3    | Notas                   | Criação, listagem, detalhe, edição, filtros e ordenação           | 2          | US-01, US-02, US-03 | Concluída | `2026-12-03-fase-3-notas` |
 | 4    | Lixeira                 | Exclusão lógica, listagem, restauração e exclusão definitiva      | 3          | US-04              | Concluída | `2026-12-03-fase-4-lixeira` |
 | 5    | Qualidade e experiência | Erros, segurança, acessibilidade e acabamento de interface        | 4          | —                  | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
-| 5.1  | Tema claro/escuro (incremento) | Alternância de tema, contraste e identidade visual         | 5          | —                  | Concluída | `2026-12-08-fase-6-tema-claro-escuro` (nome histórico) |
+| 5.1  | Tema claro/escuro (incremento) | Alternância de tema, contraste e identidade visual         | 5          | —                  | Concluída | `2026-12-08-fase-5-tema-claro-escuro` |
 | 5.2  | Navegação lateral e filtros (incremento) | Barra lateral, offcanvas e filtros de notas contextuais | 5          | —                  | Concluída | `2026-12-08-fase-5-sidebar-navegacao-filtros` |
+| 5.3  | Design Material 3 (incremento) | Tokens MD3, Roboto/Material Symbols locais e componentes MD3 | 5 | — | Concluída | `fase-5-material-design-3` (arquivo pendente) |
 | 6    | Operação e entrega      | Suíte completa, CI, deploy, documentação e prontidão de entrega   | 5          | —                  | Pendente  | — |
 
 ### 12.3 Marcos e rastreabilidade
@@ -700,7 +707,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 | `2026-12-03-fase-3-notas` | 3 | Ciclo de vida de notas ativas, filtros e ordenação. |
 | `2026-12-03-fase-4-lixeira` | 4 | Exclusão lógica, restauração e exclusão definitiva. |
 | `2026-12-08-fase-5-qualidade-experiencia` | 5 | Erros, acessibilidade, cards, ícones e datas. |
-| `2026-12-08-fase-6-tema-claro-escuro` | 5.1 | Nome histórico; corresponde ao incremento de tema, não à Fase 6. |
+| `2026-12-08-fase-5-tema-claro-escuro` | 5.1 | Incremento de tema da Fase 5. |
 | `2026-12-08-fase-5-sidebar-navegacao-filtros` | 5.2 | Barra lateral de navegação, offcanvas e filtros contextuais de notas. |
 
 ### 12.4 Fase 0 — Fundação
@@ -884,7 +891,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - Contraste atende ao mínimo adotado e a identidade post-it é preservada.
 - A interface permanece legível sem JavaScript.
 
-**Registro:** change arquivada `2026-12-08-fase-6-tema-claro-escuro` (nome histórico).
+**Registro:** change arquivada `2026-12-08-fase-5-tema-claro-escuro` (incremento 5.1 da Fase 5).
 
 #### Incremento 5.2 — Navegação lateral e filtros (concluído)
 
@@ -907,6 +914,43 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - Contraste medido no item ativo: 10.28 no tema claro e 7.45 no escuro; texto do corpo: 14.63/10.23; foco: 4.27/5.51 (claro/escuro).
 
 **Registro:** change arquivada `2026-12-08-fase-5-sidebar-navegacao-filtros`.
+
+#### Incremento 5.3 — Design Material 3 (concluído)
+
+**Objetivo:** alinhar toda a interface ao Material Design 3 e aproximar a
+experiência visual do Google Keep, sem trocar Bootstrap, Razor ou os fluxos.
+
+**Entregáveis:**
+
+- Tokens MD3 de cor, tipografia, forma, elevação, camadas de estado e movimento
+  em `design-system.css`, mapeados para as variáveis do Bootstrap.
+- Esquemas claro e escuro completos, com papéis `primary`, `surface`, `outline`,
+  `error`, `on-*` e extensões de prioridade; os dois temas usam a paleta fria
+  azul/teal em variantes clara e escura.
+- Roboto e Material Symbols servidos localmente, com licenças e sem CDN.
+- Top app bar, navigation drawer, cards tonais, chips, data table, formulários
+  outlined, banners e estados vazios no padrão MD3.
+- Categorias e prioridades na sidebar separadas de Notas/Lixeira: categorias
+  ordenadas por notas ativas, com contagem; prioridades em chips coloridos, com
+  filtro por clique. Selects e botão Filtrar foram removidos.
+- Remoção dos Bootstrap Icons e atualização do JS de tema para Material Symbols.
+- Testes de integração do sistema visual, tokens, assets locais e iconografia.
+
+**Critérios de saída (atendidos):**
+
+- Todas as telas usam os tokens MD3 e não há paleta paralela por tela.
+- Os temas claro e escuro definem o mesmo conjunto de papéis e mantêm a
+  estrutura e a disposição.
+- Navegação, offcanvas, filtros, foco por teclado e fallback sem JavaScript
+  continuam funcionando.
+- As categorias aparecem separadas de Notas/Lixeira, ordenadas por notas ativas,
+  filtram a listagem por clique e preservam a prioridade selecionada; as
+  prioridades usam chips coloridos, filtram por clique e preservam a categoria.
+- Contraste medido (claro/escuro): texto do corpo 16,32:1/14,47:1; texto
+  secundário 8,98:1/10,89:1; `on-primary` 6,45:1/7,70:1; contornos
+  4,27:1/5,91:1; foco 6,15:1/10,86:1; chips 10,48–13,24:1/7,72–8,62:1.
+
+**Registro:** change `fase-5-material-design-3` (implementação concluída; arquivamento pendente).
 
 ### 12.10 Fase 6 — Operação e entrega
 

@@ -53,9 +53,9 @@ public sealed class NavegacaoLateralTestes
         StringAssert.Contains(html, "href=\"/notas\"");
         StringAssert.Contains(html, "href=\"/categorias\"");
         StringAssert.Contains(html, "href=\"/lixeira\"");
-        StringAssert.Contains(html, "bi bi-journal-text");
-        StringAssert.Contains(html, "bi bi-tags");
-        StringAssert.Contains(html, "bi bi-trash");
+        StringAssert.Contains(html, ">description</span>");
+        StringAssert.Contains(html, ">label</span>");
+        StringAssert.Contains(html, ">delete</span>");
         StringAssert.Contains(html, "menu-lateral__link active");
         Assert.AreEqual(1, ContarOcorrencias(html, "aria-current=\"page\""));
     }
@@ -161,10 +161,17 @@ public sealed class NavegacaoLateralTestes
         Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
         Assert.IsTrue(inicioMenu >= 0 && inicioFiltros > inicioMenu);
         Assert.IsTrue(fimMenu > inicioFiltros);
-        StringAssert.Contains(html, "name=\"categoriaId\"");
-        StringAssert.Contains(html, "name=\"prioridade\"");
-        StringAssert.Contains(html, "Filtrar");
-        StringAssert.Contains(html, "Limpar");
+        StringAssert.Contains(html, "menu-lateral__categorias");
+        StringAssert.Contains(html, "menu-lateral__categoria");
+        StringAssert.Contains(html, "Todas as categorias");
+        StringAssert.Contains(html, "menu-lateral__prioridades");
+        StringAssert.Contains(html, "menu-lateral__prioridade");
+        StringAssert.Contains(html, "nota-prioridade-alta");
+        StringAssert.Contains(html, "nota-prioridade-media");
+        StringAssert.Contains(html, "nota-prioridade-baixa");
+        StringAssert.Contains(html, "Limpar filtros");
+        Assert.IsFalse(Regex.IsMatch(html, "<select"));
+        Assert.IsFalse(Regex.IsMatch(html, ">Filtrar<"));
         Assert.IsFalse(html.Contains("card card-body mb-4"));
     }
 
@@ -184,10 +191,60 @@ public sealed class NavegacaoLateralTestes
         Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
         StringAssert.Matches(
             html,
-            new Regex($"value=\"{trabalho.Id}\"[^>]*selected"));
+            new Regex($"menu-lateral__categoria active[^>]*categoriaId={trabalho.Id}"));
+        StringAssert.Contains(html, "aria-current=\"true\"");
         StringAssert.Matches(
             html,
-            new Regex("value=\"Alta\"[^>]*selected"));
+            new Regex("menu-lateral__prioridade active[^>]*prioridade=Alta"));
+    }
+
+    [TestMethod]
+    public async Task ObterNotas_DeveOrdenarCategoriasPorQuantidadeDeNotasAtivas()
+    {
+        // Organizar
+        var trabalho = await DadosTeste.AdicionarCategoriaAsync(
+            _banco.Contexto, "Trabalho");
+        var pessoal = await DadosTeste.AdicionarCategoriaAsync(
+            _banco.Contexto, "Pessoal");
+        var estudos = await DadosTeste.AdicionarCategoriaAsync(
+            _banco.Contexto, "Estudos");
+
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Trabalho 1", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc, trabalho);
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Trabalho 2", PrioridadeNota.Media,
+            DadosTeste.AgoraUtc, trabalho);
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Trabalho 3", PrioridadeNota.Baixa,
+            DadosTeste.AgoraUtc, trabalho);
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Pessoal 1", PrioridadeNota.Alta,
+            DadosTeste.AgoraUtc, pessoal);
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Pessoal 2", PrioridadeNota.Baixa,
+            DadosTeste.AgoraUtc, pessoal);
+        await DadosTeste.AdicionarNotaAsync(
+            _banco.Contexto, "Estudos 1", PrioridadeNota.Media,
+            DadosTeste.AgoraUtc, estudos);
+
+        // Agir
+        using var resposta = await _cliente.GetAsync("/notas");
+        var html = await LerHtmlAsync(resposta);
+
+        var indiceTrabalho = html.IndexOf(
+            $"categoriaId={trabalho.Id}", StringComparison.Ordinal);
+        var indicePessoal = html.IndexOf(
+            $"categoriaId={pessoal.Id}", StringComparison.Ordinal);
+        var indiceEstudos = html.IndexOf(
+            $"categoriaId={estudos.Id}", StringComparison.Ordinal);
+
+        // Verificar
+        Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.IsTrue(indiceTrabalho >= 0);
+        Assert.IsTrue(indicePessoal > indiceTrabalho);
+        Assert.IsTrue(indiceEstudos > indicePessoal);
+        StringAssert.Contains(html, "menu-lateral__categoria-contagem");
     }
 
     [TestMethod]

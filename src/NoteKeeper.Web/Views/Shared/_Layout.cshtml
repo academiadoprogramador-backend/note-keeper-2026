@@ -82,8 +82,18 @@
     </script>
     <title>@ViewData["Title"] - NoteKeeper</title>
     <script type="importmap"></script>
+    <link rel="preload"
+          href="~/lib/roboto/roboto-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossorigin />
+    <link rel="preload"
+          href="~/lib/material-symbols/material-symbols-outlined.woff2"
+          as="font"
+          type="font/woff2"
+          crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/NoteKeeper.Web.styles.css" asp-append-version="true" />
     <noscript>
@@ -126,7 +136,7 @@
     <header class="app-barra-superior">
         <div class="app-barra-superior__conteudo">
             <button type="button"
-                    class="btn btn-outline-secondary btn-sm botao-icone app-alternar-menu d-lg-none"
+                    class="btn app-icone-botao app-alternar-menu d-lg-none"
                     id="alternar-menu"
                     data-bs-toggle="offcanvas"
                     data-bs-target="#menu-lateral"
@@ -134,19 +144,19 @@
                     aria-expanded="false"
                     aria-label="Abrir menu de navegação"
                     title="Abrir menu de navegação">
-                <i class="bi bi-list" aria-hidden="true"></i>
+                <span class="material-symbols-outlined" aria-hidden="true">menu</span>
             </button>
             <a class="navbar-brand app-marca"
                asp-controller="Inicio"
                asp-action="Index">NoteKeeper</a>
             <button type="button"
-                    class="btn btn-outline-secondary btn-sm botao-icone"
+                    class="btn app-icone-botao"
                     id="alternar-tema"
                     hidden
                     aria-label="Ativar tema escuro"
                     aria-pressed="false"
                     title="Ativar tema escuro">
-                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
             </button>
         </div>
     </header>
@@ -158,10 +168,12 @@
             <div class="offcanvas-header app-menu-lateral__cabecalho">
                 <h2 class="h6 mb-0" id="titulo-menu-lateral">Menu</h2>
                 <button type="button"
-                        class="btn-close"
+                        class="btn app-icone-botao app-menu-lateral__fechar"
                         data-bs-dismiss="offcanvas"
                         data-bs-target="#menu-lateral"
-                        aria-label="Fechar menu"></button>
+                        aria-label="Fechar menu">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
             </div>
             <div class="offcanvas-body app-menu-lateral__corpo">
                 <nav aria-label="Navegação principal">
@@ -171,17 +183,8 @@
                                aria-current="@(notasAtivo ? "page" : null)"
                                asp-controller="Notas"
                                asp-action="Index">
-                                <i class="bi bi-journal-text" aria-hidden="true"></i>
+                                <span class="material-symbols-outlined" aria-hidden="true">description</span>
                                 <span>Notas</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link menu-lateral__link @(categoriasAtivo ? "active" : null)"
-                               aria-current="@(categoriasAtivo ? "page" : null)"
-                               asp-controller="Categorias"
-                               asp-action="Index">
-                                <i class="bi bi-tags" aria-hidden="true"></i>
-                                <span>Categorias</span>
                             </a>
                         </li>
                         <li class="nav-item">
@@ -189,11 +192,28 @@
                                aria-current="@(lixeiraAtivo ? "page" : null)"
                                asp-controller="Lixeira"
                                asp-action="Index">
-                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                                 <span>Lixeira</span>
                             </a>
                         </li>
                     </ul>
+                    <div class="menu-lateral__grupo-categorias">
+                        <ul class="nav flex-column menu-lateral__links">
+                            <li class="nav-item">
+                                <a class="nav-link menu-lateral__link @(categoriasAtivo ? "active" : null)"
+                                   aria-current="@(categoriasAtivo ? "page" : null)"
+                                   asp-controller="Categorias"
+                                   asp-action="Index">
+                                    <span class="material-symbols-outlined" aria-hidden="true">label</span>
+                                    <span>Categorias</span>
+                                </a>
+                            </li>
+                        </ul>
+                        @if (IsSectionDefined("CategoriasLaterais"))
+                        {
+                            @await RenderSectionAsync("CategoriasLaterais", required: false)
+                        }
+                    </div>
                 </nav>
                 @if (IsSectionDefined("FiltrosLaterais"))
                 {

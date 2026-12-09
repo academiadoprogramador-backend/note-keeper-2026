@@ -10,8 +10,8 @@
         TextoAcao = "Ir para notas",
         Controlador = "Notas",
         Acao = "Index",
-        Icone = "bi-trash",
-        IconeAcao = "bi-arrow-left"
+        Icone = "delete",
+        IconeAcao = "arrow_back"
     };
 }
 
@@ -20,7 +20,7 @@
     <a class="btn btn-outline-secondary botao-icone"
        asp-controller="Notas"
        asp-action="Index">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
         <span>Voltar para notas</span>
     </a>
 </div>
@@ -64,18 +64,18 @@ else
                                   method="post"
                                   class="d-inline">
                                 <button type="submit"
-                                        class="btn btn-sm btn-outline-primary botao-icone"
+                                        class="btn app-botao-icone"
                                         title="Restaurar"
                                         aria-label="Restaurar">
-                                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                    <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
                                 </button>
                             </form>
-                            <a class="btn btn-sm btn-outline-danger botao-icone"
+                            <a class="btn app-botao-icone app-botao-icone--erro"
                                asp-action="ExcluirDefinitivamente"
                                asp-route-id="@nota.Id"
                                title="Excluir definitivamente"
                                aria-label="Excluir definitivamente">
-                                <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                                <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
                             </a>
                         </div>
                     </div>

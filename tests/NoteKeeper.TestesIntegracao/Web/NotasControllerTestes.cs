@@ -117,7 +117,8 @@ public sealed class NotasControllerTestes
         Assert.IsFalse(html.Contains("Nota pessoal"));
         StringAssert.Matches(
             html,
-            new Regex($"value=\"{trabalho.Id}\"[^>]*selected"));
+            new Regex($"menu-lateral__categoria active[^>]*categoriaId={trabalho.Id}"));
+        StringAssert.Contains(html, "aria-current=\"true\"");
     }
 
     [TestMethod]
@@ -141,7 +142,7 @@ public sealed class NotasControllerTestes
         Assert.IsFalse(html.Contains("Nota baixa"));
         StringAssert.Matches(
             html,
-            new Regex("value=\"Alta\"[^>]*selected"));
+            new Regex("menu-lateral__prioridade active[^>]*prioridade=Alta"));
     }
 
     [TestMethod]
@@ -175,10 +176,10 @@ public sealed class NotasControllerTestes
         Assert.IsFalse(html.Contains("Pessoal alta"));
         StringAssert.Matches(
             html,
-            new Regex($"value=\"{trabalho.Id}\"[^>]*selected"));
+            new Regex($"menu-lateral__categoria active[^>]*categoriaId={trabalho.Id}"));
         StringAssert.Matches(
             html,
-            new Regex("value=\"Alta\"[^>]*selected"));
+            new Regex("menu-lateral__prioridade active[^>]*prioridade=Alta"));
     }
 
     [TestMethod]
@@ -243,7 +244,8 @@ public sealed class NotasControllerTestes
         Assert.IsFalse(html.Contains("Nota de trabalho"));
         StringAssert.Matches(
             html,
-            new Regex($"value=\"{estudos.Id}\"[^>]*selected"));
+            new Regex($"menu-lateral__categoria active[^>]*categoriaId={estudos.Id}"));
+        StringAssert.Contains(html, "aria-current=\"true\"");
     }
 
     [TestMethod]
