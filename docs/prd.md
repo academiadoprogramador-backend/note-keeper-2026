@@ -467,11 +467,12 @@ critérios de saída detalhados estão no documento técnico.
 | 4    | Lixeira                 | Excluir, restaurar e excluir definitivamente notas                | M4    | Concluída | `2026-12-03-fase-4-lixeira` |
 | 5    | Qualidade e experiência | Interface validada, erros tratados e uso em desktop e mobile      | M5    | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
 | 5.1  | Tema claro/escuro (incremento) | Alternar tema preservando identidade visual e contraste    | M5    | Concluída | `2026-12-08-fase-6-tema-claro-escuro` (nome histórico) |
+| 5.2  | Navegação lateral e filtros (incremento) | Navegar pela barra lateral e filtrar notas no mesmo lugar | M5    | Concluída | `2026-12-08-fase-5-sidebar-navegacao-filtros` |
 | 6    | Operação e entrega      | MVP testado, documentado e pronto para demonstração               | M6    | Pendente  | — |
 
-> O tema claro/escuro é o incremento 5.1 da Fase 5; a Fase 6 (Operação e entrega)
-> permanece pendente. O roadmap detalhado, com entregáveis e critérios de saída,
-> está na seção 12 do documento técnico.
+> O tema claro/escuro e a navegação lateral são os incrementos 5.1 e 5.2 da
+> Fase 5; a Fase 6 (Operação e entrega) permanece pendente. O roadmap detalhado,
+> com entregáveis e critérios de saída, está na seção 12 do documento técnico.
 >
 > As histórias de usuário US-01 a US-05 são entregues nas fases 2, 3 e 4, conforme a
 > rastreabilidade da seção 12.3 do documento técnico.

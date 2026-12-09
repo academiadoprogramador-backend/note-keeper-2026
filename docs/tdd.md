@@ -677,6 +677,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 | 4    | Lixeira                 | Exclusão lógica, listagem, restauração e exclusão definitiva      | 3          | US-04              | Concluída | `2026-12-03-fase-4-lixeira` |
 | 5    | Qualidade e experiência | Erros, segurança, acessibilidade e acabamento de interface        | 4          | —                  | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
 | 5.1  | Tema claro/escuro (incremento) | Alternância de tema, contraste e identidade visual         | 5          | —                  | Concluída | `2026-12-08-fase-6-tema-claro-escuro` (nome histórico) |
+| 5.2  | Navegação lateral e filtros (incremento) | Barra lateral, offcanvas e filtros de notas contextuais | 5          | —                  | Concluída | `2026-12-08-fase-5-sidebar-navegacao-filtros` |
 | 6    | Operação e entrega      | Suíte completa, CI, deploy, documentação e prontidão de entrega   | 5          | —                  | Pendente  | — |
 
 ### 12.3 Marcos e rastreabilidade
@@ -700,6 +701,7 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 | `2026-12-03-fase-4-lixeira` | 4 | Exclusão lógica, restauração e exclusão definitiva. |
 | `2026-12-08-fase-5-qualidade-experiencia` | 5 | Erros, acessibilidade, cards, ícones e datas. |
 | `2026-12-08-fase-6-tema-claro-escuro` | 5.1 | Nome histórico; corresponde ao incremento de tema, não à Fase 6. |
+| `2026-12-08-fase-5-sidebar-navegacao-filtros` | 5.2 | Barra lateral de navegação, offcanvas e filtros contextuais de notas. |
 
 ### 12.4 Fase 0 — Fundação
 
@@ -883,6 +885,28 @@ uma entrega uma fatia verificável e mantém build e testes verdes.
 - A interface permanece legível sem JavaScript.
 
 **Registro:** change arquivada `2026-12-08-fase-6-tema-claro-escuro` (nome histórico).
+
+#### Incremento 5.2 — Navegação lateral e filtros (concluído)
+
+**Objetivo:** concentrar a navegação em uma barra lateral e levar os filtros de notas para ela, liberando a área principal da listagem.
+
+**Entregáveis:**
+
+- Barra lateral à esquerda com Notas, Categorias e Lixeira, ícones e área ativa.
+- Barra superior com marca, acionador do menu e controle de tema, sem duplicar os links.
+- Offcanvas em telas pequenas, com botão de fechar, `aria-expanded` sincronizado e retorno de foco.
+- Fallback sem JavaScript que mantém a navegação visível e estática.
+- Filtros de categoria e prioridade na barra lateral, somente em `GET /notas`.
+- Testes de integração da navegação, do offcanvas, dos filtros contextuais e do fallback.
+
+**Critérios de saída (atendidos):**
+
+- A navegação ativa corresponde à área e funciona por teclado em desktop e mobile.
+- Os filtros preservam seleção, combinação, limpeza e mensagem de filtro inválido.
+- Filtros não aparecem em detalhe, criação, edição ou exclusão de nota.
+- Contraste medido no item ativo: 10.28 no tema claro e 7.45 no escuro; texto do corpo: 14.63/10.23; foco: 4.27/5.51 (claro/escuro).
+
+**Registro:** change arquivada `2026-12-08-fase-5-sidebar-navegacao-filtros`.
 
 ### 12.10 Fase 6 — Operação e entrega
 

@@ -1,0 +1,48 @@
+@model NotaIndexViewModel
+
+<section class="filtros-notas" aria-labelledby="titulo-filtros-notas">
+    <h2 class="h6 filtros-notas__titulo" id="titulo-filtros-notas">Filtros</h2>
+
+    <form asp-action="Index"
+          method="get"
+          id="filtros-notas"
+          class="filtros-notas__form"
+          aria-labelledby="titulo-filtros-notas">
+        <div class="mb-3">
+            <label for="categoriaId" class="form-label">Categoria</label>
+            <select id="categoriaId" name="categoriaId" class="form-select">
+                <option value="">Todas as categorias</option>
+                @foreach (var categoria in Model.Categorias)
+                {
+                    <option value="@categoria.Id"
+                            selected="@(Model.CategoriaId == categoria.Id)">
+                        @categoria.Titulo
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="prioridade" class="form-label">Prioridade</label>
+            <select id="prioridade" name="prioridade" class="form-select">
+                <option value="">Todas as prioridades</option>
+                @foreach (var prioridade in PrioridadeNotaExibicao.Todas)
+                {
+                    <option value="@prioridade"
+                            selected="@(Model.Prioridade == prioridade)">
+                        @PrioridadeNotaExibicao.ObterNome(prioridade)
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-outline-primary botao-icone">
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+                <span>Filtrar</span>
+            </button>
+            <a class="btn btn-outline-secondary botao-icone" asp-action="Index">
+                <i class="bi bi-x-circle" aria-hidden="true"></i>
+                <span>Limpar</span>
+            </a>
+        </div>
+    </form>
+</section>

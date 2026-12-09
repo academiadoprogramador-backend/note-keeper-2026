@@ -47,11 +47,11 @@ public sealed class CategoriasControllerTestes
         Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
         StringAssert.Contains(html, "Nenhuma categoria cadastrada");
         StringAssert.Contains(html, "Criar primeira categoria");
-        StringAssert.Contains(html, "class=\"nav-link active\"");
+        StringAssert.Contains(html, "menu-lateral__link active");
         StringAssert.Contains(html, "aria-current=\"page\"");
-        StringAssert.Contains(html, "navbar-toggler");
-        StringAssert.Contains(html, ">Notas</a>");
-        Assert.AreEqual(1, Regex.Matches(html, "nav-link active").Count);
+        StringAssert.Contains(html, "id=\"alternar-menu\"");
+        StringAssert.Contains(html, ">Notas</span>");
+        Assert.AreEqual(1, Regex.Matches(html, "menu-lateral__link active").Count);
     }
 
     [TestMethod]

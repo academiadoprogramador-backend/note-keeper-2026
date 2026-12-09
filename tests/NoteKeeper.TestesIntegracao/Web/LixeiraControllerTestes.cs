@@ -46,12 +46,12 @@ public sealed class LixeiraControllerTestes
         // Verificar
         Assert.AreEqual(HttpStatusCode.OK, resposta.StatusCode);
         StringAssert.Contains(html, "Nenhuma nota na lixeira");
-        StringAssert.Contains(html, "class=\"nav-link active\"");
+        StringAssert.Contains(html, "menu-lateral__link active");
         StringAssert.Contains(html, "aria-current=\"page\"");
-        StringAssert.Contains(html, ">Lixeira</a>");
-        StringAssert.Contains(html, ">Notas</a>");
-        StringAssert.Contains(html, ">Categorias</a>");
-        Assert.AreEqual(1, Regex.Matches(html, "nav-link active").Count);
+        StringAssert.Contains(html, ">Lixeira</span>");
+        StringAssert.Contains(html, ">Notas</span>");
+        StringAssert.Contains(html, ">Categorias</span>");
+        Assert.AreEqual(1, Regex.Matches(html, "menu-lateral__link active").Count);
     }
 
     [TestMethod]

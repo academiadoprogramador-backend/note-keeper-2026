@@ -125,7 +125,129 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin-bottom: 0;
+}
+
+.app-barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--bs-body-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.app-barra-superior__conteudo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.app-marca {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.app-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.app-conteudo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-conteudo__interno {
+  flex: 1 0 auto;
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.footer {
+  padding: 1rem 0;
+}
+
+.menu-lateral__links {
+  gap: 0.25rem;
+}
+
+.app-menu-lateral__corpo {
+  flex-direction: column;
+}
+
+.menu-lateral__link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--bs-body-color);
+}
+
+.menu-lateral__link:hover {
+  background: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+}
+
+.menu-lateral__link.active {
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-weight: 600;
+}
+
+.menu-lateral__link:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.menu-lateral__link .bi {
+  font-size: 1.1rem;
+}
+
+.menu-lateral__filtros {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.filtros-notas__titulo {
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 991.98px) {
+  .app-menu-lateral {
+    --bs-offcanvas-width: min(20rem, 85vw);
+  }
+}
+
+@media (min-width: 992px) {
+  .app-corpo {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  .app-menu-lateral {
+    position: sticky;
+    top: 3.5rem;
+    align-self: start;
+    height: calc(100vh - 3.5rem);
+    max-height: calc(100vh - 3.5rem);
+    overflow-y: auto;
+    background-color: var(--bs-tertiary-bg) !important;
+    border-right: 1px solid var(--bs-border-color);
+  }
+
+  .app-menu-lateral .app-menu-lateral__corpo {
+    padding: 1.25rem 1rem;
+    overflow-y: visible;
+  }
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

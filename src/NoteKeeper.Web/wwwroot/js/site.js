@@ -102,3 +102,24 @@ document.addEventListener("DOMContentLoaded", function () {
     atualizarControleTema();
     botaoTema.hidden = false;
 });
+
+// Sincroniza o estado acessível do acionador da barra lateral. O componente
+// offcanvas do Bootstrap gerencia abertura, backdrop e Escape, mas não atualiza
+// aria-expanded nem devolve o foco ao gatilho; isso é feito aqui.
+document.addEventListener("DOMContentLoaded", function () {
+    var menuLateral = document.getElementById("menu-lateral");
+    var acionadorMenu = document.getElementById("alternar-menu");
+
+    if (!menuLateral || !acionadorMenu) {
+        return;
+    }
+
+    menuLateral.addEventListener("shown.bs.offcanvas", function () {
+        acionadorMenu.setAttribute("aria-expanded", "true");
+    });
+
+    menuLateral.addEventListener("hidden.bs.offcanvas", function () {
+        acionadorMenu.setAttribute("aria-expanded", "false");
+        acionadorMenu.focus();
+    });
+});

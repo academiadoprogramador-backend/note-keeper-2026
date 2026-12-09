@@ -27,47 +27,6 @@
     </a>
 </div>
 
-<form asp-action="Index" method="get" class="card card-body mb-4">
-    <div class="row g-3 align-items-end">
-        <div class="col-md-5">
-            <label for="categoriaId" class="form-label">Categoria</label>
-            <select id="categoriaId" name="categoriaId" class="form-select">
-                <option value="">Todas as categorias</option>
-                @foreach (var categoria in Model.Categorias)
-                {
-                    <option value="@categoria.Id"
-                            selected="@(Model.CategoriaId == categoria.Id)">
-                        @categoria.Titulo
-                    </option>
-                }
-            </select>
-        </div>
-        <div class="col-md-4">
-            <label for="prioridade" class="form-label">Prioridade</label>
-            <select id="prioridade" name="prioridade" class="form-select">
-                <option value="">Todas as prioridades</option>
-                @foreach (var prioridade in PrioridadeNotaExibicao.Todas)
-                {
-                    <option value="@prioridade"
-                            selected="@(Model.Prioridade == prioridade)">
-                        @PrioridadeNotaExibicao.ObterNome(prioridade)
-                    </option>
-                }
-            </select>
-        </div>
-        <div class="col-md-3 d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-outline-primary botao-icone">
-                <i class="bi bi-funnel" aria-hidden="true"></i>
-                <span>Filtrar</span>
-            </button>
-            <a class="btn btn-outline-secondary botao-icone" asp-action="Index">
-                <i class="bi bi-x-circle" aria-hidden="true"></i>
-                <span>Limpar</span>
-            </a>
-        </div>
-    </div>
-</form>
-
 @if (!string.IsNullOrWhiteSpace(Model.MensagemFiltroInvalido))
 {
     <div class="alert alert-warning" role="alert">
@@ -136,4 +95,8 @@ else
             </li>
         }
     </ul>
+}
+
+@section FiltrosLaterais {
+    <partial name="_FiltrosNotas" model="Model" />
 }
