@@ -31,7 +31,7 @@
 ## 5. Verificação de integração
 
 - [x] 5.1 Executar `dotnet build NoteKeeper.slnx -c Release` e `dotnet test NoteKeeper.slnx`; verificar build sem avisos e toda a suíte passando.
-- [x] 5.2 Executar `openspec validate fase-6-tema-claro-escuro --strict` e verificar que a mudança permanece válida.
+- [x] 5.2 Executar `openspec validate fase-5-tema-claro-escuro --strict` e verificar que a mudança permanece válida.
 - [x] 5.3 Confirmar que não há alteração de domínio, esquema, migração, endpoint ou cookie, que nenhuma dependência/CDN nova foi adicionada e que os assets de ícones continuam locais; verificar com `git diff` e inspeção do HTML/CSS/JS servidos.
 - [x] 5.4 Verificar manualmente a alternância, a persistência, a preferência do sistema, o comportamento sem JavaScript e a ausência de flash nos dois temas; registrar o resultado.
 

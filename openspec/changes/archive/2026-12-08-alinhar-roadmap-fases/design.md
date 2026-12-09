@@ -2,7 +2,7 @@
 
 ## Context
 
-Hoje o roadmap existe em dois lugares: `docs/tdd.md` §12 é a referência técnica e `docs/prd.md` §10 espelha as mesmas fases com foco no usuário. Nenhuma das tabelas registra status de conclusão nem liga a fase à change arquivada. O incremento de tema foi arquivado como `2026-12-08-fase-6-tema-claro-escuro`, enquanto a Fase 6 do roadmap é “Operação e entrega”, ainda pendente. O README também cita apenas a Fase 5 e o tema como um incremento solto.
+Hoje o roadmap existe em dois lugares: `docs/tdd.md` §12 é a referência técnica e `docs/prd.md` §10 espelha as mesmas fases com foco no usuário. Nenhuma das tabelas registra status de conclusão nem liga a fase à change arquivada. O incremento de tema está registrado como `2026-12-08-fase-5-tema-claro-escuro`, correspondente ao incremento 5.1 da Fase 5, enquanto a Fase 6 do roadmap é “Operação e entrega”, ainda pendente. O README também cita apenas a Fase 5 e o tema como um incremento solto.
 
 A motivação está em `proposal.md`; como a mudança é documental, não há spec de comportamento nem alteração de código.
 
@@ -12,7 +12,7 @@ A motivação está em `proposal.md`; como a mudança é documental, não há sp
 
 - Tornar a sequência 0–5 + incremento 5.1 + Fase 6 futura explícita e idêntica no PRD e no TDD.
 - Registrar status e rastreabilidade das fases concluídas para as changes arquivadas.
-- Eliminar a leitura de que `fase-6-tema-claro-escuro` é a Fase 6 do roadmap.
+- Eliminar a ambiguidade entre o incremento 5.1 de tema e a Fase 6 do roadmap.
 - Definir uma regra de nomenclatura que impeça reutilizar números de fases futuras.
 - Separar backlog pós-MVP de fases numeradas.
 
@@ -53,18 +53,18 @@ Tabela-alvo:
 | 3 | Notas | Concluída | `2026-12-03-fase-3-notas` |
 | 4 | Lixeira | Concluída | `2026-12-03-fase-4-lixeira` |
 | 5 | Qualidade e experiência | Concluída | `2026-12-08-fase-5-qualidade-experiencia` |
-| 5.1 | Tema claro/escuro (incremento) | Concluída | `2026-12-08-fase-6-tema-claro-escuro` (nome histórico) |
+| 5.1 | Tema claro/escuro (incremento) | Concluída | `2026-12-08-fase-5-tema-claro-escuro` |
 | 6 | Operação e entrega | Pendente | — |
 
 - **Por que:** o status deixa de depender de memória ou de inspeção do diretório `archive`; o registro liga cada fase à evidência.
 - **Alternativas descartadas:** apenas uma nota de rodapé (pouco visível); status só no README (não cobre as tabelas de referência).
 
-### 4. Mapear o identificador histórico do tema para o incremento 5.1
+### 4. Vincular o tema ao incremento 5.1
 
-O diretório `2026-12-08-fase-6-tema-claro-escuro` é preservado como está. O mapa de rastreabilidade registra explicitamente que ele corresponde ao incremento 5.1 e que o “6” no nome é histórico, não a Fase 6.
+A change arquivada `2026-12-08-fase-5-tema-claro-escuro` corresponde ao incremento 5.1 da Fase 5. O mapa de rastreabilidade e o README registram explicitamente esse vínculo, sem confundir o incremento com a Fase 6.
 
-- **Por que:** renomear um diretório arquivado quebraria referências e o histórico do OpenSpec; uma nota explícita resolve a ambiguidade sem reescrever o passado.
-- **Alternativas descartadas:** renomear o diretório (quebra rastreabilidade e links); ocultar a change (perde a evidência de implementação).
+- **Por que:** o nome do diretório passa a refletir a fase a que a change pertence, preservando a rastreabilidade e a evidência de implementação.
+- **Alternativas descartadas:** manter um identificador que sugerisse a Fase 6 (ambíguo); ocultar a change (perderia a evidência de implementação).
 
 ### 5. Regra de nomenclatura para mudanças fora da sequência
 
@@ -90,7 +90,7 @@ O README passa a declarar: Fases 0–5 concluídas, incremento 5.1 de tema concl
 ## Risks / Trade-offs
 
 - **Divergência futura entre PRD e TDD** → manter as duas tabelas com as mesmas fases/status e revisar ambas na definição de pronto de cada fase.
-- **Confusão com o nome histórico `fase-6-tema-claro-escuro`** → registrar a correspondência para 5.1 no mapa de rastreabilidade e no README; não renomear o diretório.
+- **Confusão entre o incremento 5.1 e a Fase 6** → registrar a correspondência no mapa de rastreabilidade e no README, mantendo o diretório nomeado pela fase a que pertence.
 - **Status desatualizado após novas entregas** → incluir a atualização do status na definição de pronto e no follow-up de archive das próximas changes.
 - **Backlog pós-MVP virar compromisso implícito** → rotular a lista como “não numerada, sem prazo” e manter as decisões em aberto no PRD/TDD.
 - **Excesso de colunas nas tabelas** → limitar a `Status` e `Registro`, mantendo detalhes nas seções de cada fase.
