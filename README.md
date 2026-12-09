@@ -41,7 +41,7 @@ note-keeper-2026/
 ├── tests/
 │   ├── NoteKeeper.TestesUnitarios/
 │   └── NoteKeeper.TestesIntegracao/
-├── .config/dotnet-tools.json              # Manifesto local (dotnet-ef)
+├── dotnet-tools.json                      # Manifesto local (dotnet-ef)
 ├── compose.yaml                           # SQL Server local
 ├── Directory.Build.props                  # Propriedades compartilhadas
 ├── Directory.Packages.props               # Versões centrais de pacotes
@@ -218,7 +218,7 @@ datas, navegação e contagens). O GitHub Actions disponibiliza Docker para a su
 
 ## EF Core
 
-O `dotnet-ef` está fixado no manifesto local (`.config/dotnet-tools.json`):
+O `dotnet-ef` está fixado no manifesto local (`dotnet-tools.json`):
 
 ```bash
 dotnet tool restore
