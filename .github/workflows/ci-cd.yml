@@ -153,7 +153,6 @@ jobs:
           az webapp config appsettings set `
             --resource-group rg-notekeeper-backend `
             --name webapp-notekeeper-backend `
-            --slot Production `
             --settings "ConnectionStrings__DefaultConnection=$env:AZURESQL_CONNECTIONSTRING" `
                        "ASPNETCORE_ENVIRONMENT=Production" `
                        "FusoHorario=America/Sao_Paulo" `
