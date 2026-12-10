@@ -34,8 +34,11 @@ public sealed class FabricaContextoDesignTime
             connectionString = construtor.ConnectionString;
         }
 
+        // Também vale para o bundle de migração executado no deploy.
         var opcoes = new DbContextOptionsBuilder<NoteKeeperDbContext>()
-            .UseSqlServer(connectionString)
+            .UseSqlServer(
+                connectionString,
+                opcoesSqlServer => opcoesSqlServer.EnableRetryOnFailure(3))
             .Options;
 
         return new NoteKeeperDbContext(opcoes);

@@ -30,8 +30,11 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddControllersWithViews();
 builder.Services.AddHealthChecks();
 
+// Habilita novas tentativas para erros transitórios do SQL Server.
 builder.Services.AddDbContext<NoteKeeperDbContext>(opcoes =>
-    opcoes.UseSqlServer(connectionString));
+    opcoes.UseSqlServer(
+        connectionString,
+        opcoesSqlServer => opcoesSqlServer.EnableRetryOnFailure(3)));
 
 builder.Services.AddScoped<INotaRepositorio, NotaRepositorio>();
 builder.Services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
