@@ -9,8 +9,8 @@ A Fase 6 — Operação e entrega está pendente e o workflow de publicação ge
 - Renomear `.github/workflows/main_webapp-notekeeper-backend.yml` para `.github/workflows/ci-cd.yml` (com `git mv`, preservando histórico) e incorporar o conteúdo de `.github/workflows/ci.yml`, removendo esse arquivo: o projeto passa a ter um único pipeline de CI/CD.
 - Definir os gatilhos do `ci-cd.yml` como `push` em `main`, `pull_request` para `main` e `workflow_dispatch`; pull requests executam build e testes e não publicam.
 - Criar o job `build-e-testes` em `ubuntu-latest`, absorvendo a restauração de ferramentas, o restore, o build e os testes do `ci.yml` (incluindo Testcontainers, que exige Docker Linux).
-- Criar o job `build` em `windows-latest`, dependente de `build-e-testes`, que publica a aplicação e gera o bundle de migração autocontido (`win-x64`), enviando ambos como artefatos.
-- Criar o job `deploy` em `windows-latest`, dependente de `build` e restrito a `push` em `main` ou `workflow_dispatch`, que:
+- Criar o job `publish` em `windows-latest`, dependente de `build-e-testes`, que publica a aplicação e gera o bundle de migração autocontido (`win-x64`), enviando ambos como artefatos.
+- Criar o job `deploy` em `windows-latest`, dependente de `publish` e restrito a `push` em `main` ou `workflow_dispatch`, que:
   1. baixa o bundle de migração em diretório isolado (fora do pacote publicado);
   2. aplica as migrações no banco de produção usando `AZURESQL_CONNECTIONSTRING`, **antes** de publicar o código;
   3. configura os AppSettings de produção do App Service (`ConnectionStrings__DefaultConnection`, `ASPNETCORE_ENVIRONMENT=Production` e `FusoHorario=America/Sao_Paulo`), também **antes** da publicação;
@@ -35,7 +35,7 @@ Nenhuma. Nenhuma spec existente descreve publicação ou operação; o comportam
 
 - **Workflow:** `.github/workflows/ci-cd.yml` (renomeado do workflow gerado pela Azure e unificado com o CI) e remoção de `.github/workflows/ci.yml`.
 - **Documentação:** `README.md` (pipeline único, publicação/migrações em produção e integração contínua).
-- **Checks do GitHub:** o workflow passa a se chamar `CI/CD`, então os status checks viram `CI/CD / ...`; se houver branch protection exigindo o check antigo `CI / ...`, ela precisa ser atualizada.
+- **Checks do GitHub:** o workflow passa a se chamar `CI/CD`, então os status checks viram `CI/CD / Build e testes`, `CI/CD / Publish` e `CI/CD / Migrar e publicar em produção`; se houver branch protection exigindo o check antigo `CI / ...`, ela precisa ser atualizada.
 - **Infraestrutura Azure (pré-requisitos, sem alteração de código):** App Service `webapp-notekeeper-backend`, SQL Server `sql-notekeeper-backend-prod`/banco `db-notekeeper-backend-prod`, identidade OIDC do `azure/login@v2` e secret `AZURESQL_CONNECTIONSTRING`.
 - **Código de aplicação, domínio e banco:** sem alterações; a aplicação continua aplicando migrações apenas em `Development` e sem seed fora dele.
 - **Secrets:** nenhum novo secret; reutiliza `AZURESQL_CONNECTIONSTRING`.

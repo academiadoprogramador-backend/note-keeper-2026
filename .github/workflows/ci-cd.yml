@@ -1,53 +1,134 @@
-# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
-# More GitHub Actions for Azure: https://github.com/Azure/actions
+# Pipeline único de CI/CD do NoteKeeper.
+# Originalmente gerado pelo Azure Web Apps Deploy action e unificado com o pipeline de CI anterior.
+#
+# Documentação das actions:
+# - https://github.com/Azure/webapps-deploy
+# - https://github.com/Azure/actions
 
-name: Build and deploy ASP.Net Core app to Azure Web App - webapp-notekeeper-backend
+name: CI/CD
 
 on:
   push:
     branches:
       - 'main'
+  pull_request:
+    branches:
+      - 'main'
   workflow_dispatch:
 
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build:
-    runs-on: windows-latest
+  build-e-testes:
+    name: Build e testes
+    runs-on: ubuntu-latest
     permissions:
-      contents: read #This is required for actions/checkout
+      contents: read # Necessário para o actions/checkout
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Set up .NET Core
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar ferramentas locais
+        run: dotnet tool restore
+
+      - name: Restaurar dependências
+        run: dotnet restore NoteKeeper.slnx
+
+      - name: Compilar
+        run: dotnet build NoteKeeper.slnx --configuration Release --no-restore
+
+      - name: Testar
+        run: dotnet test NoteKeeper.slnx --configuration Release --no-build --verbosity normal
+
+  publish:
+    name: Publish
+    runs-on: windows-latest
+    needs: build-e-testes
+    permissions:
+      contents: read # Necessário para o actions/checkout
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.x'
 
-      - name: Build with dotnet
-        run: dotnet build --configuration Release
+      - name: Restaurar ferramentas locais
+        run: dotnet tool restore
 
-      - name: dotnet publish
-        run: dotnet publish -c Release -o "${{env.DOTNET_ROOT}}/myapp"
+      - name: Publicar aplicação
+        run: dotnet publish src/NoteKeeper.Web/NoteKeeper.Web.csproj -c Release -o app
 
-      - name: Upload artifact for deployment job
+      - name: Gerar bundle de migração
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force efbundle | Out-Null
+          dotnet ef migrations bundle --self-contained --target-runtime win-x64 `
+            --project src/NoteKeeper.Infraestrutura --startup-project src/NoteKeeper.Web `
+            --output efbundle/efbundle.exe --force
+
+      - name: Verificar pacote e bundle
+        shell: pwsh
+        run: |
+          if (-not (Test-Path app/NoteKeeper.Web.dll)) {
+            throw 'O pacote da aplicação não foi gerado em app/.'
+          }
+
+          if (-not (Test-Path app/appsettings.json)) {
+            throw 'O appsettings.json não foi incluído no pacote.'
+          }
+
+          if (-not (Test-Path efbundle/efbundle.exe)) {
+            throw 'O bundle de migração não foi gerado em efbundle/.'
+          }
+
+      - name: Enviar pacote da aplicação
         uses: actions/upload-artifact@v4
         with:
-          name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+          name: app
+          path: app
+          if-no-files-found: error
+
+      - name: Enviar bundle de migração
+        uses: actions/upload-artifact@v4
+        with:
+          name: ef-migrations
+          path: efbundle
+          if-no-files-found: error
 
   deploy:
+    name: Migrar e publicar em produção
     runs-on: windows-latest
-    needs: build
+    needs: publish
+    if: github.event_name != 'pull_request'
     permissions:
-      id-token: write #This is required for requesting the JWT
-      contents: read #This is required for actions/checkout
+      id-token: write # Necessário para solicitar o JWT do Azure
+      contents: read
 
     steps:
-      - name: Download artifact from build job
+      - name: Baixar pacote da aplicação
         uses: actions/download-artifact@v4
         with:
-          name: .net-app
-      
+          name: app
+          path: app
+
+      - name: Baixar bundle de migração
+        uses: actions/download-artifact@v4
+        with:
+          name: ef-migrations
+          path: ${{ runner.temp }}/ef-migrations
+
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -55,11 +136,33 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_124B33F8E63145A8BB553D87AFE17068 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_FB915939DDF04AD0A06E323B7CAE7FAE }}
 
+      - name: Aplicar migrações no banco de produção
+        shell: pwsh
+        env:
+          AZURESQL_CONNECTIONSTRING: ${{ secrets.AZURESQL_CONNECTIONSTRING }}
+        run: |
+          & "${{ runner.temp }}\ef-migrations\efbundle.exe" `
+            --connection $env:AZURESQL_CONNECTIONSTRING `
+            --verbose
+
+      - name: Configurar AppSettings de produção
+        shell: pwsh
+        env:
+          AZURESQL_CONNECTIONSTRING: ${{ secrets.AZURESQL_CONNECTIONSTRING }}
+        run: |
+          az webapp config appsettings set `
+            --resource-group rg-notekeeper-backend `
+            --name webapp-notekeeper-backend `
+            --slot Production `
+            --settings "ConnectionStrings__DefaultConnection=$env:AZURESQL_CONNECTIONSTRING" `
+                       "ASPNETCORE_ENVIRONMENT=Production" `
+                       "FusoHorario=America/Sao_Paulo" `
+            --output none
+
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'webapp-notekeeper-backend'
           slot-name: 'Production'
-          package: .
-          
+          package: app

@@ -38,15 +38,15 @@ Renomear o arquivo gerado pela Azure para `.github/workflows/ci-cd.yml` e incorp
 | Job | Runner | Responsabilidade | Depende de |
 | --- | --- | --- | --- |
 | `build-e-testes` | `ubuntu-latest` | restore, build e testes (Testcontainers) | — |
-| `build` | `windows-latest` | publish + bundle de migração + artefatos | `build-e-testes` |
-| `deploy` | `windows-latest` | migração, AppSettings e publicação | `build` (só `push` em `main`/`workflow_dispatch`) |
+| `publish` | `windows-latest` | publish + bundle de migração + artefatos | `build-e-testes` |
+| `deploy` | `windows-latest` | migração, AppSettings e publicação | `publish` (só `push` em `main`/`workflow_dispatch`) |
 
 - Gatilhos: `push` em `main`, `pull_request` para `main` e `workflow_dispatch`.
 - O job `deploy` usa `if: github.event_name != 'pull_request'`; PRs executam testes e geram o pacote, mas não publicam.
 - `workflow_dispatch` percorre o pipeline completo: testes, pacote, migração e publicação.
 - `concurrency: { group: pipeline-${{ github.ref }}, cancel-in-progress: false }` serializa execuções do mesmo ref.
-- Manter `build` em `windows-latest` preserva o formato atual do pacote e o bundle `win-x64`; os testes não podem rodar em Windows porque Testcontainers depende de Docker Linux, por isso o job separado em `ubuntu-latest`.
-- Nomes de status check passam a ser `CI/CD / build-e-testes`, `CI/CD / build` e `CI/CD / deploy`; branch protection que exija o nome antigo precisa ser ajustada.
+- Manter `publish` em `windows-latest` preserva o formato atual do pacote e o bundle `win-x64`; os testes não podem rodar em Windows porque Testcontainers depende de Docker Linux, por isso o job separado em `ubuntu-latest`.
+- Nomes de status check passam a ser `CI/CD / Build e testes`, `CI/CD / Publish` e `CI/CD / Migrar e publicar em produção`; branch protection que exija o nome antigo precisa ser ajustada.
 
 **Alternativas consideradas:**
 
@@ -55,9 +55,9 @@ Renomear o arquivo gerado pela Azure para `.github/workflows/ci-cd.yml` e incorp
 - *`ci.yml` como `workflow_call` chamado pelo CD*: elimina a duplicação de compilação, mas remove o CI de `main` como check independente e torna os nomes de check menos previsíveis.
 - *Tudo em `ubuntu-latest` publicando com `-r win-x64`*: reduz para um runner, mas altera o alvo de publicação e introduz risco de incompatibilidade com o App Service; adiado.
 
-### 2. Bundle de migração do EF Core gerado no job `build`
+### 2. Bundle de migração do EF Core gerado no job `publish`
 
-O job `build` executa `dotnet tool restore` e gera um bundle autocontido para `win-x64`:
+O job `publish` executa `dotnet tool restore` e gera um bundle autocontido para `win-x64`:
 
 ```powershell
 New-Item -ItemType Directory -Force efbundle | Out-Null
@@ -118,7 +118,7 @@ az webapp config appsettings set `
 
 ### 5. Ordem testes → pacote → migração → AppSettings → publicação
 
-O job `deploy` só inicia com `needs: build`, que por sua vez tem `needs: build-e-testes`. Dentro do deploy, a ordem é migração, configuração e publicação. O step de publicação não usa `if: always()`, então o comportamento padrão do GitHub Actions já garante o bloqueio.
+O job `deploy` só inicia com `needs: publish`, que por sua vez tem `needs: build-e-testes`. Dentro do deploy, a ordem é migração, configuração e publicação. O step de publicação não usa `if: always()`, então o comportamento padrão do GitHub Actions já garante o bloqueio.
 
 Consequência: entre a migração e a troca de código, a versão antiga roda contra o esquema novo. As migrações devem ser compatíveis para trás (padrão expand/contract); mudanças destrutivas exigem mais de um deploy.
 
@@ -128,7 +128,7 @@ Nenhum novo secret. A connection string só existe no secret `AZURESQL_CONNECTIO
 
 ## Risks / Trade-offs
 
-- **Status checks renomeados (`CI / ...` → `CI/CD / ...`)** → atualizar a branch protection após o merge; durante a transição, o check antigo deixa de existir.
+- **Status checks renomeados (`CI / ...` → `CI/CD / ...`, usando os nomes de exibição dos jobs)** → atualizar a branch protection após o merge; durante a transição, o check antigo deixa de existir.
 - **Compilação repetida** (testes em Ubuntu e publish em Windows) → aceitável pelo tamanho do projeto; evita o risco de publicar a partir de Linux para um App Service Windows. Migrar para um runner único é uma otimização futura.
 - **Firewall do SQL Server aberto para os runners do GitHub** → manter a regra o mais restrita possível e revisar periodicamente. Se o acesso for restringido, o deploy falha na migração e nada é publicado.
 - **Runner sem permissão de escrita no App Service** → o step `az webapp config appsettings set` falha com mensagem do Azure; o deploy é bloqueado antes da publicação. Validar a role da identidade OIDC na primeira execução.
@@ -144,7 +144,7 @@ Nenhum novo secret. A connection string só existe no secret `AZURESQL_CONNECTIO
 
 1. Renomear o workflow para `ci-cd.yml` e incorporar o CI, removendo `ci.yml`, em uma branch.
 2. Validar a sintaxe do YAML e revisar o diff do workflow gerado.
-3. Abrir um PR: confirmar que `build-e-testes` e `build` rodam e que `deploy` é ignorado.
+3. Abrir um PR: confirmar que `build-e-testes` e `publish` rodam e que `deploy` é ignorado.
 4. Após o merge, acompanhar o run em `main`: testes → pacote → migração → AppSettings → deploy.
 5. Confirmar nos logs que o bundle aplicou as migrações pendentes, que os AppSettings foram definidos e que o deploy ocorreu depois.
 6. Verificar `/saude` e o carregamento de `/notas` na instância publicada e atualizar a branch protection para os novos nomes de check.

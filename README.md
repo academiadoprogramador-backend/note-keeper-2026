@@ -250,14 +250,70 @@ dotnet ef database update \
 O projeto de Infraestrutura possui uma `IDesignTimeDbContextFactory`, portanto as
 ferramentas do EF Core não executam a inicialização da aplicação Web.
 
-## Integração contínua
+## CI/CD
 
-O workflow `.github/workflows/ci.yml` executa, em push e pull request para `main`:
+O workflow `.github/workflows/ci-cd.yml` é o único pipeline do projeto e roda em:
 
-1. restauração das ferramentas locais;
-2. `dotnet restore`;
-3. build em `Release`;
-4. testes.
+- `push` para `main`;
+- `pull_request` para `main`;
+- `workflow_dispatch` (execução manual).
+
+Os jobs executam na mesma ordem e com dependência explícita:
+
+1. `build-e-testes` (`ubuntu-latest`): restaura as ferramentas locais, executa
+   `dotnet restore`, build em `Release` e os testes, incluindo os de integração
+   com Testcontainers (que exigem Docker Linux);
+2. `publish` (`windows-latest`, depende de `build-e-testes`): publica a aplicação
+   em `app/` e gera o bundle de migração autocontido em
+   `efbundle/efbundle.exe`, enviando os artefatos `app` e `ef-migrations`;
+3. `deploy` (`windows-latest`, depende de `publish`): executa apenas em `push`
+   para `main` ou `workflow_dispatch`. Pull requests executam build e testes,
+   mas não publicam.
+
+O workflow usa `concurrency` por ref para não sobrepor execuções do mesmo
+branch.
+
+## Publicação em produção
+
+O job `deploy` executa, nesta ordem:
+
+1. baixa os artefatos `app` e `ef-migrations`;
+2. autentica no Azure com OIDC (`azure/login@v2`);
+3. aplica as migrações pendentes no banco de produção com o bundle
+   (`efbundle.exe --connection ...`), usando o secret
+   `AZURESQL_CONNECTIONSTRING`;
+4. configura os AppSettings do App Service `webapp-notekeeper-backend`
+   (`rg-notekeeper-backend`, slot `Production`):
+   `ConnectionStrings__DefaultConnection`, `ASPNETCORE_ENVIRONMENT=Production`
+   e `FusoHorario=America/Sao_Paulo`;
+5. publica o pacote em `app/` com `azure/webapps-deploy@v3`.
+
+A connection string vem apenas do secret `AZURESQL_CONNECTIONSTRING`; o valor
+não é versionado nem impresso nos logs. O seed de desenvolvimento não roda em
+produção.
+
+Pré-requisitos da publicação:
+
+- o firewall do SQL Server `sql-notekeeper-backend-prod` precisa aceitar os
+  runners do GitHub;
+- a identidade OIDC usada pelo `azure/login@v2` precisa de permissão para
+  alterar os AppSettings do App Service;
+- o login da connection string precisa de permissão de DDL
+  (`db_ddladmin`/`db_owner`) no banco `db-notekeeper-backend-prod`.
+
+Reexecução e rollback:
+
+- reexecutar o workflow é seguro: o bundle aplica apenas migrações pendentes e
+  os AppSettings são reescritos com os mesmos valores;
+- o EF Core não executa `Down` automaticamente; as migrações devem ser
+  compatíveis para trás (padrão expand/contract);
+- para rollback, republique o commit anterior com o próprio pipeline ou reverta
+  pelo Deployment Center. Reverter o esquema exige script manual e só é
+  necessário quando a migração não for compatível para trás.
+
+Com a unificação, os status checks passam a ser `CI/CD / Build e testes`,
+`CI/CD / Publish` e `CI/CD / Migrar e publicar em produção`; ajuste a branch
+protection se ela exigia o nome antigo `CI / ...`.
 
 ## Documentação
 
